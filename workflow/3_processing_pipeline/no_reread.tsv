@@ -1,0 +1,65 @@
+# Figures listed for re-reading that re-reading would not fix; they are left out of the re-read command (user, 2026-10-15: "do it your way").
+# One per line: article<TAB>id (panel F3.p1, or series F3.p1.s4; a panel includes its series)<TAB>reason
+# Correlation scatter plots: the points are not labelled with their samples, so re-reading cannot match them
+10.1021_acs.jafc.9b02188	F4.p1	correlation scatter plot: points not labelled with their compound
+10.1021_acs.jafc.9b02480	F5.p1	mixture-design scatter plot: points not labelled with their ratio
+10.1021_acsfoodscitech.2c00342	F2.p1	marginal scatter plot of water vs oil absorption: points not labelled with samples
+10.1021_jf0628476	F12.p1	correlation plot: points of several samples merged into one curve
+10.1021_jf0628476	F12.p2	correlation plot: points of several samples merged into one curve
+10.1021_jf072400c	F2.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf072400c	F3.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf072400c	F4.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf0731245	F8.p1	scatter plot: points only split into 7S/11S; conditions not labelled
+10.1021_jf0731245	F8.p2	scatter plot: points only split into 7S/11S; conditions not labelled
+10.1021_jf0731245	F8.p3	scatter plot: points only split into 7S/11S; conditions not labelled
+10.1021_jf0731245	F10.p1	scatter plot: points only split into 7S/11S; conditions not labelled
+10.1021_jf0731245	F10.p2	scatter plot: points only split into 7S/11S; conditions not labelled
+10.1021_jf3032292	F4.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf800050d	F8.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf800050d	F8.p2	correlation scatter plot: points not labelled with samples
+10.1021_jf800050d	F8.p3	correlation scatter plot: points not labelled with samples
+10.1021_jf800050d	F8.p4	correlation scatter plot: points not labelled with samples
+10.1021_jf950444s	F6.p1	correlation plot: points not labelled with samples
+10.1021_jf950444s	F11.p1	correlation plot: points not labelled with samples
+10.1021_jf980977b	F6.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf980977b	F8.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf980977b	F8.p2	correlation scatter plot: points not labelled with samples
+10.1021_jf9809784	F5.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf990823b	F2.p1	correlation scatter plot: points not labelled with samples
+10.1021_jf990823b	F4.p1	correlation scatter plot: points not labelled with samples
+10.1021_acs.jafc.7b03185	F2.p1	correlation plot (flocculation vs colour indices)
+10.1021_acs.jafc.7b03185	F3.p1	correlation plot (flocculation vs protein concentration)
+# Plots that do not show measured values of samples
+10.1021_jf302916n	F1.p2	ANOVA main effects, not sample values
+10.1021_jf302916n	F1.p3	ANOVA main effects, not sample values
+10.1021_acsagscitech.1c00004	F4.p1	ANOVA main effects, not sample values
+10.1021_jf020618n	F5.p1	small-molecule model system, not a protein
+10.1021_jf801422j	F3.p1.s4	caption says P3 and P4 gave identical results and share one symbol
+# Mechanical / texture measures: not gelling properties under the figure-reading rules (misclassified because these words are missing from the keyword list)
+10.1021_acs.jafc.0c00025	F3.p1	texture (strain height)
+10.1021_acs.jafc.2c07880	F4.p1	texture (hardness, firmness)
+10.1021_acs.jafc.3c08470	F1.p3	shear force
+10.1021_acs.jafc.3c08731	F1.p1	texture (maximum force, firmness)
+10.1021_acs.jafc.3c08731	F2.p1	texture (maximum force, firmness)
+10.1021_acs.jafc.7b04370	F2.p2	yield stress
+10.1021_acsfoodscitech.1c00230	F5.p1	texture (hardness, firmness)
+10.1021_acsfoodscitech.2c00044	F3.p1	texture (hardness, viscosity)
+10.1021_acsfoodscitech.5c00061	F2.p2	shear work
+10.1021_acsfoodscitech.5c00709	F1.p2	texture (springiness)
+10.1021_acsfoodscitech.6c00592	F4.p3	texture (springiness)
+10.1021_acsfoodscitech.6c00592	F4.p6	texture (stickiness)
+10.1021_jf0629944	F6.p1	shear force
+10.1021_jf073216u	F8.p1	texture (maximum force)
+10.1021_jf203390e	F6.p2	texture (adhesiveness)
+10.1021_jf203390e	F6.p4	texture (springiness)
+10.1021_jf901446w	F8.p1	chewing time, hardness
+10.1021_jf970700w	F1.p2	fracture strain
+10.1021_jf970700w	F2.p2	fracture strain
+10.1021_jf971092n	F10.p1	texture (fracturability)
+10.1021_jf990560l	F1.p1	fracture stress
+10.1021_jf990560l	F7.p1	fracture stress
+# Not one of the 17 properties
+10.1021_acs.jafc.9b06678	F8.p6	retention (storage stability), not encapsulation efficiency
+10.1021_jf047957w	F4.p1	polydispersity index of the molecular-weight distribution, not the particle-size PDI
+10.1021_jf980315m	F2.p1	proportions of glutelin fractions, not solubility
+10.1021_jf980315m	F2.p2	proportions of glutelin fractions, not solubility

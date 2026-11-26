@@ -49,7 +49,7 @@ pipeline.py —— 论文 → 蛋白质功能特性数据库，整条流程一�
                                  D:\1.acs_papers_done\database 是 ACS 单独的存档，不再更新
     没有 papers 子文件夹的总文件夹（如 D:\2.elsevier_papers），文章直接放在 <root> 下，其余一样。
 这个文件夹里：pipeline.py、test_pipeline.py（离线测试）、跑全流程.bat（双击 = all，一直做到建库）、
-不用重读.tsv、人工排除.tsv、不再问.tsv（数据点这一步不发给模型的文章）（只读图的 bat 10-21 用户删了：all 自己开读图窗口；只读图用 pipeline.py read）、
+no_reread.tsv、manual_exclusions.tsv、skip_datapoint.tsv（数据点这一步不发给模型的文章）（只读图的 bat 10-21 用户删了：all 自己开读图窗口；只读图用 pipeline.py read）、
 断点\（读图的中间结果，整篇成功后删）、日志\（读图 --log 的屏幕输出）。
 """
 import argparse
@@ -6549,10 +6549,10 @@ def ed_rule_skip(prop, x_title, y_title, extra=''):
     return why
 
 
-# 人工排除（用户 2026-10-19：全量检查查出的误收，「这三条都不要」）：人工排除.tsv 每行「文章 <Tab> 指标 <Tab> 测量名称 <Tab> 原因」，
+# 人工排除（用户 2026-10-19：全量检查查出的误收，「这三条都不要」）：manual_exclusions.tsv 每行「文章 <Tab> 指标 <Tab> 测量名称 <Tab> 原因」，
 # 指标写中文名或代号，空 = 整篇；测量名称空 = 这一项全部。命中的数值移到「排除的数据」，原因写「人工排除：…」，建库不收。
 # 以后再发现同类问题往这个文件里加一行就行，不用改代码、不调模型
-ed_MANUAL_EXCLUDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '人工排除.tsv')
+ed_MANUAL_EXCLUDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manual_exclusions.tsv')
 
 
 def ed_load_manual_exclude(path=None):
@@ -7616,13 +7616,13 @@ def ed_render_md(doc, c, points, excluded, stats):
     return '\n'.join(lines).rstrip() + '\n'
 
 
-# 用户 2026-11-10「下次运行别再问这三篇了」：不再问.tsv 里列的文章，数据点这一步不发给模型（问了也答不出：Gemini 安全过滤
+# 用户 2026-11-10「下次运行别再问这三篇了」：skip_datapoint.tsv 里列的文章，数据点这一步不发给模型（问了也答不出：Gemini 安全过滤
 # 每次回空、或回答长到写不完，每次跑都白等最多半小时），也不算出错，报告里单列一节。删掉那一行就照常再问。
-ed_NO_ASK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '不再问.tsv')
+ed_NO_ASK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skip_datapoint.tsv')
 
 
 def ed_load_no_ask(path=ed_NO_ASK):
-    """不再问.tsv：{文章名: 原因}。每行「文章<Tab>原因」，# 开头的是说明。"""
+    """skip_datapoint.tsv：{文章名: 原因}。每行「文章<Tab>原因」，# 开头的是说明。"""
     out = {}
     if os.path.exists(path):
         for line in io.open(path, encoding='utf-8'):
@@ -7797,11 +7797,11 @@ def ed_main(argv=None):
     return 1 if errors else 0
 
 
-ed_SKIP_REREAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '不用重读.tsv')
+ed_SKIP_REREAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'no_reread.tsv')
 
 
 def ed_load_skip_reread(path=ed_SKIP_REREAD):
-    """不用重读.tsv：重读也没用的图（相关性散点图、方差分析主效应、力学质构类…），{(文章, 编号): 原因}。"""
+    """no_reread.tsv：重读也没用的图（相关性散点图、方差分析主效应、力学质构类…），{(文章, 编号): 原因}。"""
     out = {}
     if os.path.exists(path):
         for line in io.open(path, encoding='utf-8'):
@@ -7814,7 +7814,7 @@ def ed_load_skip_reread(path=ed_SKIP_REREAD):
 def ed_reread_text(rows, skip=None, root=ed_ROOT):
     """_待重读.md：模型说读图结果本身缺了信息、对不上样品的图（用户 2026-10-13：「你记住这一类文章 最后统一重读」）。
     每次运行按这个模型的全部回答重新汇总；全量跑完后照着它统一重读：读图 → 合并 → 提取。
-    不用重读.tsv 里列的（重读也对不上的，用户 2026-10-15「按你的想法来」）单列一节，不进重读命令。"""
+    no_reread.tsv 里列的（重读也对不上的，用户 2026-10-15「按你的想法来」）单列一节，不进重读命令。"""
     skip = ed_load_skip_reread() if skip is None else skip
 
     def why_skip(a, iid):
@@ -7826,7 +7826,7 @@ def ed_reread_text(rows, skip=None, root=ed_ROOT):
              '模型说这些图的读图结果本身缺了信息（例如两层横轴被压成一层、看不出某根柱子属于哪个样品），数据对不上样品；'
              '或者同一样品、同一条件下读出了几个不同的数；或者整张子图都不是读图分类的那一项（这类的数先没收，列在排除的数据里）。',
              '用户 2026-10-13 定：记下来，全量跑完后统一重读。每次运行 extract_datapoint.py 自动重新汇总。',
-             '重读也没用的（相关性散点图、力学质构类等，名单在 PDF_project\\3_processing_pipeline\\不用重读.tsv）列在最后一节，不进重读命令。', '',
+             '重读也没用的（相关性散点图、力学质构类等，名单在 PDF_project\\3_processing_pipeline\\no_reread.tsv）列在最后一节，不进重读命令。', '',
              '要重读：%d 篇、%d 处；不用重读：%d 处。' % (len(names), len(todo), len(skipped)), '']
     if todo:
         lines += ['| 文章 | 图 | 子图 | 编号 | 涉及的点 | 原因 |', '|---|---|---|---|---|---|']

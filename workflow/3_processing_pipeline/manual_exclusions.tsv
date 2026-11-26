@@ -1,0 +1,4 @@
+# article	property (code; empty = whole article)	measure name (empty = all values of the property)	reason
+10.1021_acs.jafc.1c01877			review; Figure 9 is reproduced from other papers, not this article's experimental data (user, 2026-10-19)
+10.1021_acs.jafc.6b05087	solubility	solubilized curcumin	measures the solubility of curcumin, not of the protein (user, 2026-10-19)
+10.1021_acs.jafc.4c09820	encapsulation		enzyme immobilisation loading (specific enzyme loading), not encapsulation efficiency or loading capacity (user, 2026-10-19)

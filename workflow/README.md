@@ -12,8 +12,8 @@ tables below translate the names a user needs.
 
 | Folder | Content |
 |---|---|
-| `1_article_acquisition/` | `fetch_papers.py`: reads article pages of ACS, Elsevier, Wiley, Springer Nature, MDPI, OUP, RSC and Taylor & Francis in the user's own browser through [OpenCLI](https://github.com/jackwener/opencli) (v1.8.8) and saves the article content as Markdown, all figures and their captions, with tables rebuilt from their cells and a verbatim check against the raw page text. `elsevier_api.py`: the same output for Elsevier articles through the Elsevier text and data mining (TDM) API. `doi_lists/`: the 119,225 curated DOIs by publisher (one DOI link per line). |
-| `2_vlm_benchmark/` | `extract.py`: runs a VLM on chart images and evaluates the readings against ground truth (`run`, `retry`, `truth`, `eval`, `compare`). `柱图/` (bar charts, 24 figures) and `线图 点图/` (line and scatter charts, 16 figures): ground truth, model readings and raw model outputs. |
+| `1_article_acquisition/` | `fetch_papers.py`: reads article pages of ACS, Elsevier, Wiley, Springer Nature, MDPI, OUP, RSC and Taylor & Francis in the user's own browser through [OpenCLI](https://github.com/jackwener/opencli) (v1.8.8) and saves the article content as Markdown, all figures and their captions, with tables rebuilt from their cells and a verbatim check against the raw page text. `elsevier_api.py`: the same output for Elsevier articles through the Elsevier text and data mining (TDM) API. `doi_lists/`: the 119,225 curated DOIs by publisher (one DOI link per line) and `search_query.md`, the Web of Science search queries. |
+| `2_vlm_benchmark/` | `extract.py`: runs a VLM on chart images and evaluates the readings against ground truth (`run`, `retry`, `truth`, `eval`, `compare`). `bar_charts/` (24 figures) and `line_scatter_charts/` (line and scatter charts, 16 figures): ground truth, model readings and raw model outputs. |
 | `3_processing_pipeline/` | `pipeline.py`: figure screening, classification and reading → cleaning and merging of article content → data-point extraction → test-method extraction → database build (`all`, `read`, `merge`, `datapoint`, `method`, `build-db`, `site`). `test_pipeline.py`: unit tests. Three decision lists read by the pipeline (see below). `run_all.bat`: runs `pipeline.py all`. |
 
 The prompts and output schemas of all model steps are given in Text S2 of the Supporting Information of the article.
@@ -39,7 +39,7 @@ python fetch_papers.py --file doi_lists/Wiley.md                                
 python elsevier_api.py                                                           # doi_lists/Elsevier.md through the API
 
 # VLM benchmark
-python extract.py run --dir 柱图 --model google/gemini-3.8-flash
+python extract.py run --dir bar_charts --model google/gemini-3.8-flash
 python extract.py compare                      # all models, both chart batches
 
 # processing pipeline
@@ -53,7 +53,7 @@ authors' local data and are skipped when it is not present.
 Default folders are set as constants near the top of the scripts (`PAPERS_DIRS` in `fetch_papers.py`, `ACS_ROOT`,
 `PAPER_ROOTS` and `bd_DB_DIR` in `pipeline.py`); they point to the authors' drive layout (`D:\1.acs_papers_done` …
 `D:\8.Springer nature_papers`) and are overridden with `--root`. Interrupted runs resume when the same command is
-repeated (progress ledgers and the checkpoint folder `断点/` are kept next to the scripts and removed when finished).
+repeated (progress ledgers and the checkpoint folder `断点/` ("checkpoints") are kept next to the scripts and removed when finished).
 
 ### Files of one article
 
@@ -63,10 +63,10 @@ database tables to `<root>/database/`.
 
 | File | Content |
 |---|---|
-| `全文.md` | article content as Markdown (title, abstract, sections, figure captions, tables) |
+| `全文.md` ("full text") | article content as Markdown (title, abstract, sections, figure captions, tables) |
 | `figure/` | original figure files and `figure_markdown.md` (title, image file and caption of each figure) |
-| `反读数据.md`, `反读数据.json` | values read from figures |
-| `全文合并.md` | cleaned article content with the figure readings inserted at the captions |
+| `反读数据.md`, `反读数据.json` ("figure readings") | values read from figures |
+| `全文合并.md` ("merged full text") | cleaned article content with the figure readings inserted at the captions |
 | `datapoint.md` | samples, treatments and values mapped by the language model and checked by code |
 | `method.json` | test methods linked to the values |
 
@@ -74,9 +74,9 @@ database tables to `<root>/database/`.
 
 | File | Content |
 |---|---|
-| `人工排除.tsv` | exclusion list compiled through LLM-assisted manual review (article, property, measure, reason; Table S9) |
-| `不再问.tsv` | articles not sent to the model in data-point extraction (article, reason) |
-| `不用重读.tsv` | figure panels or series not re-read (article, panel or series, reason) |
+| `manual_exclusions.tsv` | exclusion list compiled through LLM-assisted manual review (article, property, measure, reason; Table S9) |
+| `skip_datapoint.tsv` | articles not sent to the model in data-point extraction (article, reason) |
+| `no_reread.tsv` | figure panels or series not re-read (article, panel or series, reason) |
 
 ## Benchmark data
 
@@ -85,11 +85,11 @@ workbooks are not redistributed; the figures are identified by their file names.
 
 | File | Content |
 |---|---|
-| `truth.csv` | ground truth: `图片名` image, `子图` panel, `系列` series, `X类别/数值` x category or value, `Y值` y value, `误差±` error bar (±), `显著性` significance letter |
-| `difficulty.csv` | `图号` figure number, `难度` difficulty (`简单` easy, `中等` medium, `难` hard) |
-| `stacked.csv` | stacking order (bottom to top) of the stacked bar chart, evaluated by segment height |
-| `extracted_<model>.csv` | normalized readings of one model (same columns as `truth.csv`, plus point number, axis units, error-bar ends and notes) |
-| `results_<model>.jsonl` | raw model outputs, one line per figure, including token usage and latency |
+| `truth.csv` | ground truth: `image`, `panel`, `series`, `x` (x category or value), `y` (y value), `err_pm` (error bar, ±), `significance` (significance letter) |
+| `difficulty.csv` | `figure` (figure number), `difficulty` (`easy`, `medium`, `hard`) |
+| `stacked.csv` | `image`, `stack_order_bottom_to_top`: stacking order of the stacked bar chart, evaluated by segment height |
+| `extracted_<model>.csv` | normalized readings of one model: `image`, `panel`, `series`, `point_no`, `x`, `y`, `x_unit`, `y_unit`, `err_low`, `err_high`, `note` (the models wrote their notes in Chinese as instructed by the prompt; they are translated into English here) |
+| `results_<model>.jsonl` | raw model outputs as returned (notes in Chinese), one line per figure, including token usage and latency |
 
 ## Use of article content
 

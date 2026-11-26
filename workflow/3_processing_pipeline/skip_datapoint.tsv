@@ -1,0 +1,15 @@
+# Articles not sent to the model in the data-point step (user, 2026-11-10: "don't ask about these again"): the model cannot answer them, and each run would wait up to half an hour for nothing.
+# One per line: article<TAB>reason. Delete a line to have that article asked again. These articles have no datapoint.md, are not in the database and are listed in a separate section of the report.
+10.1016_j.ijbiomac.2018.03.024	Blocked by the Gemini safety filter (403 SAFETY); empty answer every time
+10.1016_j.ijfoodmicro.2015.08.024	Blocked by the Gemini safety filter (403 SAFETY); empty answer every time
+10.1016_j.foodchem.2026.149591	Answer too long; still unfinished at the output limit (65,522 tokens)
+10.3390_foods12142692	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_foods12152828	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_foods12152905	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_foods12183468	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_foods12193532	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_toxins11040201	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_toxins15020123	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.3390_toxins4070487	MDPI data points: no answer for over an hour from 11-10 23:39 (empty or timed out); skipped at the user's request on 11-11
+10.1080_02652040500435253	Taylor & Francis data points: no answer from 11-11 10:25 (Gemini safety filter, SAFETY); reported stuck by the user on 11-11
+10.1080_07370652.2010.510497	Taylor & Francis data points: no answer from 11-11 10:25 (Gemini safety filter, SAFETY); reported stuck by the user on 11-11

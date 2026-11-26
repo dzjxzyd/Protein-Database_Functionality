@@ -5,19 +5,19 @@ VLM 图表数据提取评测 —— 唯一脚本：选图配额 + 合成图 + �
   make_selection_plan 七个脚本合并而成；qwen_extraction、hybird_extraction 两套提取脚本已退役，
   以后所有 VLM 都只用这一个）
 
-每批图一个文件夹（柱图\、线图 点图\），里面放图片 FigureN.png/jpg、真值工作簿 原始数据*.xlsx、
-可选的 difficulty.csv（列：图号, 难度）。脚本产物也写在该文件夹：
+每批图一个文件夹（bar_charts\、line_scatter_charts\），里面放图片 FigureN.png/jpg、真值工作簿 原始数据*.xlsx、
+可选的 difficulty.csv（列：figure, difficulty）。脚本产物也写在该文件夹：
     results_<模型>.jsonl   模型原始输出，每张一行，失败也记一行（断点续跑靠它）
     extracted_<模型>.csv   规范表（run / retry 结束自动导出）
     truth.csv              真值规范表（truth 子命令生成）
 
 用法（在本文件所在目录跑）:
-    python extract.py run     --dir 柱图 --model gpt-6-astra   批量提取（可 Ctrl+C，重跑自动续）
-    python extract.py retry   --dir 柱图 --model gpt-6-astra   只重跑失败的
-    python extract.py one     柱图/Figure5.png --model ...     单张调试，终端表格
-    python extract.py export  --dir 柱图 --model ...           从 jsonl 重新导出 extracted_<模型>.csv
-    python extract.py truth   --dir 柱图                       真值工作簿 -> truth.csv
-    python extract.py eval    --dir 柱图 --model ...           单模型报告 -> 该批文件夹\\报告_<模型>.xlsx
+    python extract.py run     --dir bar_charts --model gpt-6-astra   批量提取（可 Ctrl+C，重跑自动续）
+    python extract.py retry   --dir bar_charts --model gpt-6-astra   只重跑失败的
+    python extract.py one     bar_charts/Figure5.png --model ...     单张调试，终端表格
+    python extract.py export  --dir bar_charts --model ...           从 jsonl 重新导出 extracted_<模型>.csv
+    python extract.py truth   --dir bar_charts                       真值工作簿 -> truth.csv
+    python extract.py eval    --dir bar_charts --model ...           单模型报告 -> 该批文件夹\\报告_<模型>.xlsx
     python extract.py compare                                  多模型对比 -> 报告_多模型对比.xlsx
         compare 默认用本目录下所有含 truth.csv 的子文件夹、找到的全部 extracted_*.csv；
         也可 --models A B ... --batch 名称=目录 ... 指定。
@@ -367,27 +367,27 @@ def export():
                         x = q.get("x_value")
                     notes = []
                     if q["estimated"]:
-                        notes.append("估算")
+                        notes.append("estimated")
                     if q.get("sig"):
-                        notes.append(f"显著性={q['sig']}")
+                        notes.append(f"significance={q['sig']}")
                     if q.get("note"):
                         notes.append(q["note"])
                     if ya.get("scale") == "log":
-                        notes.append("对数轴")
+                        notes.append("log axis")
                     if ya.get("starts_at_zero") is False:
-                        notes.append("Y轴非零起点")
+                        notes.append("Y axis does not start at zero")
                     rows.append({
-                        "图片名": img,
-                        "子图": fmt(p.get("panel_id")),
-                        "系列": q["series"],
-                        "点编号": q["point_index"],
-                        "X类别/数值": fmt(x),
-                        "Y值": fmt(q.get("y_value")),
-                        "X单位": fmt(xa.get("unit")),
-                        "Y单位": fmt(ya.get("unit")),
-                        "误差棒下限": fmt(q.get("err_low")),
-                        "误差棒上限": fmt(q.get("err_high")),
-                        "备注": "; ".join(notes) if notes else "",
+                        "image": img,
+                        "panel": fmt(p.get("panel_id")),
+                        "series": q["series"],
+                        "point_no": q["point_index"],
+                        "x": fmt(x),
+                        "y": fmt(q.get("y_value")),
+                        "x_unit": fmt(xa.get("unit")),
+                        "y_unit": fmt(ya.get("unit")),
+                        "err_low": fmt(q.get("err_low")),
+                        "err_high": fmt(q.get("err_high")),
+                        "note": "; ".join(notes) if notes else "",
                     })
     if not n_ok:
         raise SystemExit(f"{out_path()} 里没有成功的记录，未导出")
@@ -396,18 +396,18 @@ def export():
                          f"不能重新导出；extracted_{file_tag(MODEL)}.csv 未改动")
 
     df = pd.DataFrame(rows, columns=[
-        "图片名", "子图", "系列", "点编号", "X类别/数值", "Y值",
-        "X单位", "Y单位", "误差棒下限", "误差棒上限", "备注"])
+        "image", "panel", "series", "point_no", "x", "y",
+        "x_unit", "y_unit", "err_low", "err_high", "note"])
     # 并发写入的 jsonl 是完成顺序，这里统一排成 图→子图→系列→点编号
     if not df.empty:
-        df["_k"] = df["图片名"].map(natural_key)
-        df["_p"] = df["子图"].astype(str)
-        df = (df.sort_values(["_k", "_p", "系列", "点编号"], kind="stable")
+        df["_k"] = df["image"].map(natural_key)
+        df["_p"] = df["panel"].astype(str)
+        df = (df.sort_values(["_k", "_p", "series", "point_no"], kind="stable")
                 .drop(columns=["_k", "_p"]).reset_index(drop=True))
     df.to_csv(f"extracted_{file_tag(MODEL)}.csv", index=False, encoding="utf-8-sig")
 
-    n_est = sum("估算" in r["备注"] for r in rows)
-    n_na = sum(r["Y值"] == NA for r in rows)
+    n_est = sum("estimated" in r["note"] for r in rows)
+    n_na = sum(r["y"] == NA for r in rows)
     print(f"导出 {len(df)} 个数据点 -> extracted_{file_tag(MODEL)}.csv（规范 11 列）")
     print(f"  其中标注“估算” {n_est} 个，Y 值为 NA {n_na} 个")
 
@@ -595,7 +595,10 @@ def cmd_truth(a):
     print(chk.to_string(index=False))
 
     out = a.out or "truth.csv"
-    T.drop(columns=["图号"]).to_csv(out, index=False, encoding="utf-8-sig")
+    # 11-26 起表头用英文（和 ALIAS 里的英文别名一致，eval / compare 照常能读）
+    T.drop(columns=["图号"]).rename(columns={"图片名": "image", "子图": "panel", "系列": "series", "X类别/数值": "x",
+                                            "Y值": "y", "误差±": "err_pm", "显著性": "significance"}).to_csv(
+        out, index=False, encoding="utf-8-sig")
     print(f"\n已写入 {os.path.abspath(out)}")
 
 
@@ -617,7 +620,7 @@ ALIAS = {
     "误差±":  ["误差±", "err_pm", "sd", "se", "std"],
     "X单位":  ["x单位", "x_unit", "xunit"],
     "Y单位":  ["y单位", "y_unit", "yunit"],
-    "显著性": ["显著性", "sig", "字母", "letter"],
+    "显著性": ["显著性", "significance", "sig", "字母", "letter"],
 }
 
 
@@ -664,8 +667,9 @@ def load_extracted(path):
     hi = pd.to_numeric(df[m["误差上"]], errors="coerce") if "误差上" in m else np.nan
     e["err_pm_ext"] = (hi - lo) / 2
     e["Y单位_ext"] = df[m["Y单位"]].astype(str) if "Y单位" in m else None
-    e["备注_ext"] = df["备注"].fillna("").astype(str) if "备注" in df.columns else ""
-    e["sig_ext"] = e["备注_ext"].str.extract(r"显著性=([^;]+)")[0].fillna("").str.strip()
+    note = "备注" if "备注" in df.columns else "note" if "note" in df.columns else None
+    e["备注_ext"] = df[note].fillna("").astype(str) if note else ""
+    e["sig_ext"] = e["备注_ext"].str.extract(r"(?:显著性|significance)=([^;]+)")[0].fillna("").str.strip()
     return e
 
 
@@ -984,9 +988,10 @@ def load_diff(d="."):
         return {}
     t = pd.read_csv(p)
     cols = {re.sub(r"\s+", "", c).lower(): c for c in t.columns}
-    kc = cols.get("图号") or cols.get("图片名") or cols.get("file") or t.columns[0]
+    kc = cols.get("图号") or cols.get("figure") or cols.get("图片名") or cols.get("image") or cols.get("file") or t.columns[0]
     vc = cols.get("难度") or cols.get("difficulty") or t.columns[-1]
-    return {fig_no(r[kc]): str(r[vc]).strip() for _, r in t.iterrows()}
+    en = {"easy": "简单", "medium": "中等", "hard": "难"}          # 11-26 起 difficulty.csv 用英文；内部仍按中文分档
+    return {fig_no(r[kc]): en.get(str(r[vc]).strip().lower(), str(r[vc]).strip()) for _, r in t.iterrows()}
 
 
 def band(e):
@@ -1656,7 +1661,7 @@ def cmd_compare(a):
             f"模型: " + ", ".join(models),
             f"真值点合计: {len(W)}", "",
             "只统计真值里有的图：文件夹里真值没有的图不算多检，也不计入 token 和耗时。",
-            "只跑了部分批次的模型（如 qwen3.8-27b、fig2table 只跑了柱图），真值点、漏检、达标率都只按它跑过的批次算，"
+            "只跑了部分批次的模型（如 qwen3.8-27b、fig2table 只跑了 bar_charts），真值点、漏检、达标率都只按它跑过的批次算，"
             "见「① 总览」的「覆盖批次」列；不同覆盖的模型之间比中位误差要看「按批次」那张表。",
             "「① 总览」后几列的 token 与耗时与「⑥ 速度与用量」的跨批次合计同口径；耗时是各次 API 调用的耗时之和，"
             "实际墙钟时间约为它除以并发数 4。只统计本脚本走 API 写下的记录（qwen / fig2table 的旧记录不计）。",
@@ -2251,13 +2256,13 @@ def cmd_synth(a):
     # 误差± = 误差棒半宽（合成图误差棒对称），另附「轴」列（left / right）
     with open(os.path.join(out, "truth.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["图片名", "子图", "系列", "X类别/数值", "Y值", "误差±", "显著性", "轴"])
+        w.writerow(["image", "panel", "series", "x", "y", "err_pm", "significance", "axis"])
         for r in truth_rows:
             pm = "" if r["err_low"] == "" else (r["err_high"] - r["err_low"]) / 2
             w.writerow([r["file"], r["panel"], r["series"], r["x"], r["value"], pm, r["sig"], r["axis"]])
     with open(os.path.join(out, "difficulty.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["图片名", "难度"])
+        w.writerow(["image", "difficulty"])
         for m in meta_rows:
             w.writerow([m["file"], SYNTH_DIFF[m["difficulty"]]])
     mcols = ["file", "publisher", "journal", "year", "chart_type", "n_series",
@@ -2419,7 +2424,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["run", "retry", "one", "export", "truth", "eval", "compare",
                                     "synth", "plan"])
     ap.add_argument("path", nargs="?", help="one：图片路径")
-    ap.add_argument("--dir", help="批次文件夹（如 柱图、\"线图 点图\"），结果文件也写在那里")
+    ap.add_argument("--dir", help="批次文件夹（如 bar_charts、line_scatter_charts），结果文件也写在那里")
     ap.add_argument("--model", help=f"模型（默认 {MODEL}）")
     ap.add_argument("--models", nargs="+", help="compare：参与对比的模型，默认全部")
     ap.add_argument("--batch", action="append", help="compare：名称=目录，可给多次，默认自动找")
@@ -2441,7 +2446,7 @@ if __name__ == "__main__":
 
     if a.cmd == "one":
         if not a.path:
-            raise SystemExit("用法: python extract.py one 柱图/Figure5.png --model ...")
+            raise SystemExit("用法: python extract.py one bar_charts/Figure5.png --model ...")
         t0 = time.time()
         ext, tok, rtok, ptok, ctok = call_api(a.path)
         show(ext, a.path)
