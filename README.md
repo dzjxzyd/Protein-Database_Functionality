@@ -133,9 +133,9 @@ All files are UTF-8 CSV (open directly in Excel); each archive also contains thi
 | `ingredients.csv` | ingredient | `sample_id`, `name`, `category`, `amount` |
 | `treatments.csv` | sample treatment step | `sample_id`, `step_no`, `treatment_method`, `category`, `treatment_type`, `params`, `temperature_c`, `time_min`, `ph`, `pressure_mpa`, `power_w`, `frequency_khz` |
 | `treatment_params.csv` | treatment parameter | `sample_id`, `step_no`, `name`, `value`, `unit` |
-| `measurements.csv` | value | `measurement_id`, `sample_id`, `property`, `measure_name`, `value`, `sd`, `unit`, `significance`, `value_std`, `unit_std`, `conditions_all`, `test_method`, `test_method_en`, `method_params`, `method_status`, `source_type`, `data_origin`, `source_item` |
+| `measurements.csv` | value | `measurement_id`, `sample_id`, `property`, `measure_name`, `value`, `sd`, `unit`, `significance`, `value_std`, `unit_std`, `conditions_all`, `test_method`, `method_params`, `method_status`, `source_type`, `data_origin`, `source_item` |
 | `measurement_conditions.csv` | measurement condition | `measurement_id`, `name`, `value`, `unit` |
-| `methods.csv` | test method | `doi`, `method_id`, `property`, `test_method`, `test_method_en`, `method_raw`, `reference`, `instrument`, `method_params`, `method_summary`, `applies_to` |
+| `methods.csv` | test method | `doi`, `method_id`, `property`, `test_method`, `method_raw`, `reference`, `instrument`, `method_params`, `method_summary`, `applies_to` |
 | `flat_<property>.csv` | value of one property, with all sample and paper information | all of the above |
 
 </details>
@@ -146,9 +146,9 @@ All files are UTF-8 CSV (open directly in Excel); each archive also contains thi
 - `value` is numeric; entries that are not a single number (e.g. "<0.1") are kept in `value_text`.
 - For figure values with an axis multiplier (`multiplier`, e.g. 10^3), `value` is the axis reading and has not been multiplied.
 - `value_std` / `unit_std`: values converted to a standard unit per property (particle size nm, ζ-potential mV, solubility % or mg/mL, emulsifying activity m²/g, emulsion stability min or %, gel strength Pa or N, water/oil holding g/g or mL/g, sulfhydryl/disulfide µmol/g …); left empty where the unit could not be recognised or the basis differs. Treatment temperature °C, time min, pressure MPa, power W, frequency kHz.
-- Normalised columns, derived by rules from the original columns (which are kept): `protein_source_std` (standard protein source, e.g. Soybean, Milk (bovine)), `protein_form_std` (Isolate, Hydrolysate …), `treatment_types` / `treatment_type` (Heating, Ultrasound, Enzymatic hydrolysis …), `test_method_en` (English test-method name) and `method_summary` (English method summary for reproducing the test). Several values in one cell are separated by ` | `.
+- Normalised columns, derived by rules from the original columns (which are kept): `protein_source_std` (standard protein source, e.g. Soybean, Milk (bovine)), `protein_form_std` (Isolate, Hydrolysate …), `treatment_types` / `treatment_type` (Heating, Ultrasound, Enzymatic hydrolysis …), `test_method` (English test-method name; for less common methods `Other: ` followed by the method as written in the article) and `method_summary` (English method summary for reproducing the test). Several values in one cell are separated by ` | `.
 - A value's `method_id` (e.g. M2) points to the row with the same `doi` in `methods.csv`.
-- Other category values are in Chinese (the website shows English translations).
+- All download files are in English (since release 1.2.1); the Chinese website interface shows the same categories in Chinese.
 
 </details>
 

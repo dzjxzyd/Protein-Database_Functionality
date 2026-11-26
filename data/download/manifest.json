@@ -1,9 +1,8 @@
 {
  "release": {
-  "version": "1.2",
-  "date": "2026-11-12",
-  "zh": "加入 Wiley：八家出版商 149 种期刊的 49,978 篇论文、390,530 个样品、1,929,357 个数值。读图结果有疑问的图（横轴、系列或样品对不上等）按现行规则重读，并重新提取数据点和测试方法。",
-  "en": "Added Wiley: 49,978 papers from 149 journals of eight publishers, 390,530 samples and 1,929,357 values. Figures whose readings were flagged (mismatched axes, series or samples) were re-read under the current rules, and data points and test methods re-extracted."
+  "version": "1.2.1",
+  "date": "2026-11-26",
+  "notes": "Download files are now entirely in English: category values, method status, data origin and figure notes were translated from Chinese; test_method now holds the English method name (\"Other: <method as written>\" for other methods), and test_method_en and the Chinese-only property_cn were dropped. The data are unchanged. Search-result exports from the website are in English too."
  },
  "built": "2026-11-12",
  "files": [
@@ -12,202 +11,202 @@
    "path": "data/download/papers.csv.zip",
    "cols": 11,
    "rows": 49978,
-   "bytes": 3033774,
-   "sha256": "6f5a6d6b098d06fbe9a564e77f5981a88a9674349d603a795a8b0cd19ded5a04"
+   "bytes": 3026699,
+   "sha256": "d909cd6a490bb32d943d625cd33c0b41dc508ff4a2aca3e3b5af2af96e2add4b"
   },
   {
    "table": "samples",
    "path": "data/download/samples.csv.zip",
    "cols": 20,
    "rows": 390530,
-   "bytes": 24763989,
-   "sha256": "d259955370e3c580c86afd2eac3e7f8e9ee7edf0ebc422cabe32cd3396c126cb"
+   "bytes": 24257767,
+   "sha256": "80ea6c7dc64942005b64a02d0c69de7675b38c2b9a53cfce508cc3082703b22e"
   },
   {
    "table": "ingredients",
    "path": "data/download/ingredients.csv.zip",
    "cols": 6,
    "rows": 557313,
-   "bytes": 4391497,
-   "sha256": "0ab2655551e13eddc6aad2528cf19cf8fc4cc9f1f4ebd06a655621053c70af7b"
+   "bytes": 4377249,
+   "sha256": "bad8a3a346d5f0fede93ab774a1c0761b3755cbc71f38554894b25be359d6aab"
   },
   {
    "table": "treatments",
    "path": "data/download/treatments.csv.zip",
    "cols": 23,
    "rows": 980505,
-   "bytes": 13364261,
-   "sha256": "81bd0bc92b20d3931f91ddc0bb15ee38d7adaf5ab340ad2e24b07da31ecf317e"
+   "bytes": 13308157,
+   "sha256": "7e64bbe3a949ee5f5107c7a7ace7914ea063dde9c87e208bb38b3418c35cd403"
   },
   {
    "table": "treatment_params",
    "path": "data/download/treatment_params.csv.zip",
    "cols": 7,
    "rows": 2120831,
-   "bytes": 11737694,
-   "sha256": "906385a7becf13b3d80a8d8680234353dde95ca4bf1f3725ac6aa27f62ffd62a"
+   "bytes": 11730587,
+   "sha256": "456b2258fd28aa8f3d56f58efec70a8192928b49130c018d30ceada25ab47b93"
   },
   {
    "table": "measurements",
    "path": "data/download/measurements.csv.zip",
-   "cols": 39,
+   "cols": 37,
    "rows": 1929357,
-   "bytes": 69394448,
-   "sha256": "b610d0ce0ea81cde49a93ccc1fd7d57686428aafb270803e12b8b42e1fe72129"
+   "bytes": 65983633,
+   "sha256": "217ffbd2cda52c6f043af9d83c688396a20fc45293963fca940d4a12494c18ed"
   },
   {
    "table": "measurement_conditions",
    "path": "data/download/measurement_conditions.csv.zip",
    "cols": 7,
    "rows": 2603454,
-   "bytes": 14833527,
-   "sha256": "3d56a83877e35cae99b53babbf6e26cbddf8a74d6edb325ba65a75cf54aa2b8a"
+   "bytes": 14826355,
+   "sha256": "7c8dc0c8cafb59b806261296eefc8eadd367011471f8a438106ec426b1fd6ae6"
   },
   {
    "table": "methods",
    "path": "data/download/methods.csv.zip",
-   "cols": 14,
+   "cols": 12,
    "rows": 133542,
-   "bytes": 14154702,
-   "sha256": "3d08895fe9e18c1335b971b35b4e971a9e5166ad8dd8755dd11c9d8e35f77a49"
+   "bytes": 13462462,
+   "sha256": "1b50f89742afa5e761e1d5c5be1dfc3216d4526a70be25238ccdc05914fdb9c2"
   }
  ],
  "props": [
   {
    "property": "solubility",
    "path": "data/download/flat_solubility.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 221509,
-   "bytes": 14788470,
-   "sha256": "fdb1ed3a437566e5dded7060dcf2c5512bcfc315584aaea94f274d40a0ba908d"
+   "bytes": 14318147,
+   "sha256": "f9451dae6f2df2d7707d5d88ac60b9567d0f7be497e575628000772ec044e42c"
   },
   {
    "property": "emulsifying",
    "path": "data/download/flat_emulsifying.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 167166,
-   "bytes": 10292006,
-   "sha256": "6f214bafd3268e92a32a952465cebc8f578deb554809da6157ec212634116133"
+   "bytes": 9961805,
+   "sha256": "82dca6a59b8cfa5b7b67367605c97cbbb86861ac09d795113372ede1ad3203a0"
   },
   {
    "property": "foaming",
    "path": "data/download/flat_foaming.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 112626,
-   "bytes": 6316698,
-   "sha256": "409975938f4a02cff0c3929207cf6663c6d7337c8a987ad43ae1db2e144b0d0c"
+   "bytes": 6126200,
+   "sha256": "80cd7ed3e6b2a7fd703babda4f0b16df8a19a8f46d6a78fe0121cf7b9e9601f2"
   },
   {
    "property": "gelling",
    "path": "data/download/flat_gelling.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 59044,
-   "bytes": 4760969,
-   "sha256": "7bebf5fcd7ccc12f681c542d8cad366cb195468e1af61e011d0d3af931df7495"
+   "bytes": 4602945,
+   "sha256": "8fd4ad664d06e4c540f8374d6a49372e167afdaa54ebe8b613ab03e1eb70f19b"
   },
   {
    "property": "water_holding",
    "path": "data/download/flat_water_holding.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 130149,
-   "bytes": 9932099,
-   "sha256": "02ff2a42e93d31689c07a7e9fe511c6d5bd1cfe51bc7d15f6e815cbd84a08b16"
+   "bytes": 9653999,
+   "sha256": "8a9a1307b82a48e2db056a07601079fae52a194b6fc3e40fee9fcf596dce0d97"
   },
   {
    "property": "oil_holding",
    "path": "data/download/flat_oil_holding.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 23154,
-   "bytes": 2312839,
-   "sha256": "d2a268e2405a5a8b054eb23f0601821723196381cfa5b9e892fd35b541b2c9ca"
+   "bytes": 2254891,
+   "sha256": "0841256ad095b320094942661d5c4bd480d7c76ff8636b64c3ba4c2dbf581ba0"
   },
   {
    "property": "particle_size",
    "path": "data/download/flat_particle_size.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 310357,
-   "bytes": 20359946,
-   "sha256": "1cf53e2bb2f913760255b6dde0efa7cecbda1726ca09e36176791d16edf395b2"
+   "bytes": 19695690,
+   "sha256": "d0db1c6465a1bd0031baeac231b2b03bccf8f4f12f78d7e7d7091c11b008df6d"
   },
   {
    "property": "zeta_potential",
    "path": "data/download/flat_zeta_potential.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 172907,
-   "bytes": 12236355,
-   "sha256": "1ed3a4ed7c928707879bd85066570400a10efa6c342f8068214a3d97c3c1693f"
+   "bytes": 11892790,
+   "sha256": "647964cfa8a73a12db944695458413ce21458243d5428dbe0a22c9ca8960c83a"
   },
   {
    "property": "pdi",
    "path": "data/download/flat_pdi.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 48793,
-   "bytes": 3603817,
-   "sha256": "7e9bf4f580cb91329eb7273301e43b59565c28bcdfd333cb6735aa7c8487df5d"
+   "bytes": 3490247,
+   "sha256": "9fde4dfa2ee599df3101627561893f23b46ee1b581c24886a7da7f15e1ea8c9e"
   },
   {
    "property": "sulfhydryl",
    "path": "data/download/flat_sulfhydryl.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 80143,
-   "bytes": 6162756,
-   "sha256": "d1179bf7a02c4b614286bdf4cc95de59a7c8fcb2e7c8642a9f49cb507b1ef875"
+   "bytes": 5978140,
+   "sha256": "55090f4fb14fe3d50e7d9461f49d48d9ce66283507e106aedb56726c09527542"
   },
   {
    "property": "disulfide",
    "path": "data/download/flat_disulfide.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 15016,
-   "bytes": 1292264,
-   "sha256": "c3094d22761198d7a273d35b74c022250ab0fc02a5c3199b369db5d1be5e7120"
+   "bytes": 1243927,
+   "sha256": "84acf2e5d96db1138c17a23bc40001f2c78384531f58f9a8f746aecdc93582bc"
   },
   {
    "property": "surface_hydrophobicity",
    "path": "data/download/flat_surface_hydrophobicity.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 68516,
-   "bytes": 6049784,
-   "sha256": "cc7f69b6b9dd2b7ac7be676dddbefa68be3066ca571cee5abd1bfeb470309aac"
+   "bytes": 5860888,
+   "sha256": "9c2327db0fe82db775cc8c44765938d0179ef9a0128fd5011d95be53ad91797a"
   },
   {
    "property": "turbidity",
    "path": "data/download/flat_turbidity.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 72955,
-   "bytes": 3855375,
-   "sha256": "04134b56fea49645c596efe84ee89c8d5b9316bfa264ffca06b2249d6e9c41aa"
+   "bytes": 3745142,
+   "sha256": "086c94d2abc84d2672c4a653c3b152642940d2a340d2f47fd5edc87f4acf01cc"
   },
   {
    "property": "degree_of_hydrolysis",
    "path": "data/download/flat_degree_of_hydrolysis.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 64355,
-   "bytes": 4139517,
-   "sha256": "d14b4a536c510f3d69660b56608b26c139a1f61ee8d551850b14672e9af141c9"
+   "bytes": 4025589,
+   "sha256": "a96cdef4caa86a4fca172a95163f906a97192b0c93a87c6a12be3a2bcab20727"
   },
   {
    "property": "free_amino",
    "path": "data/download/flat_free_amino.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 45392,
-   "bytes": 3540629,
-   "sha256": "a1f5d9ee2435251426c0a468dff6ecf17f08da4723370ff5eccc6bd5b0f636fa"
+   "bytes": 3424985,
+   "sha256": "be35f59a69784f35c2d6e69bc13d676b61b01ffd434ee67f8aa6434bffda4c1a"
   },
   {
    "property": "encapsulation",
    "path": "data/download/flat_encapsulation.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 58929,
-   "bytes": 4833916,
-   "sha256": "e6cb1a087e9a9042dafea13d3c9b3af95574fd623597738bf114e5fcc242cb5c"
+   "bytes": 4682852,
+   "sha256": "2740f53a275a1b2fdbfc84983ca7ec55f7ab2069dc4fc516bed42aaedac4ba80"
   },
   {
    "property": "antioxidant",
    "path": "data/download/flat_antioxidant.csv.zip",
-   "cols": 61,
+   "cols": 59,
    "rows": 278346,
-   "bytes": 17039679,
-   "sha256": "81caa7eeedfe2945d2506dbe17deb4f85e3c3bb23cfd695d6df574bdd4577c26"
+   "bytes": 16431649,
+   "sha256": "0be2582fc6011c8412d93967bb6082c0cb3f9eb22ff9be97533f3bfcf7191de5"
   }
  ]
 }

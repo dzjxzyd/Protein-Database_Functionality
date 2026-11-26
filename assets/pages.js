@@ -340,7 +340,7 @@
     papers: 'doi, title, journal', samples: 'sample_id, sample_name, protein_source(_std), protein_form(_std), protein_category, ingredients_summary, treatment_summary, treatment_types, system',
     ingredients: 'sample_id, name, category, amount', treatments: 'sample_id, step_no, treatment_method, category, treatment_type, temperature_c, time_min, ph, pressure_mpa, power_w, frequency_khz',
     treatment_params: 'sample_id, step_no, name, value, unit', measurements: 'measurement_id, sample_id, property, measure_name, value, sd, unit, value_std, unit_std, test_method, data_origin',
-    measurement_conditions: 'measurement_id, name, value, unit', methods: 'doi, method_id, property, test_method(_en), method_summary, reference, instrument, applies_to',
+    measurement_conditions: 'measurement_id, name, value, unit', methods: 'doi, method_id, property, test_method, method_summary, reference, instrument, applies_to',
     flat_measurements: '…',
   };
   async function renderDownload() {

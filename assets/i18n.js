@@ -437,7 +437,7 @@ window.PDF_TEXT = (() => {
           <li>跨论文比较用 <code>value_std</code> + <code>unit_std</code>。<code>value</code> 是原文单位下的数；<code>multiplier</code> 不为空时，<code>value</code> 是图上的刻度读数，要自己乘倍率。</li>
           <li><code>data_origin</code> 含 <code>model-derived</code> 的是模型从图里读出的估计值，含 <code>author-reported</code> 的是作者在表格或正文里给的原值。</li>
           <li><code>significance</code>（显著性字母）只在同一篇论文、同一张表或图里有意义，不能跨论文比较。</li>
-          <li>分类列是中文。要英文请用 <code>property</code>、<code>protein_source_std</code>、<code>protein_form_std</code>、<code>treatment_types</code>、<code>test_method_en</code>、<code>method_summary</code>；一格里有多个值时用 <code> | </code> 隔开。</li>
+          <li>下载文件全部是英文。规范化的列：<code>protein_source_std</code>、<code>protein_form_std</code>、<code>treatment_types</code>；<code>test_method</code> 是测试方法英文名（不常见的方法写成 <code>Other: </code> 加原文写法）；一格里有多个值时用 <code> | </code> 隔开。</li>
           <li>库里没有论文原文句子。报告的每个数都要附 DOI（<code>https://doi.org/&lt;doi&gt;</code>），重要结论请对照原文。</li></ul>
         <h3>Python 例子</h3><pre data-copy-pre>import io, zipfile, urllib.request
 import pandas as pd
@@ -511,7 +511,7 @@ print(soy.groupby('unit_std')['value_std'].describe())</pre>
           <li>Compare across papers with <code>value_std</code> + <code>unit_std</code>. <code>value</code> is in the article’s unit; when <code>multiplier</code> is not empty, <code>value</code> is the axis reading and must be multiplied.</li>
           <li><code>data_origin</code> containing <code>model-derived</code> marks estimates read from figures by a model; <code>author-reported</code> marks values from the authors’ tables or text.</li>
           <li><code>significance</code> letters are only meaningful within one table or figure of one paper; never compare them across papers.</li>
-          <li>Category columns are in Chinese. For English use <code>property</code>, <code>protein_source_std</code>, <code>protein_form_std</code>, <code>treatment_types</code>, <code>test_method_en</code> and <code>method_summary</code>; multiple values in one cell are separated by <code> | </code>.</li>
+          <li>All download files are in English. Normalised columns: <code>protein_source_std</code>, <code>protein_form_std</code>, <code>treatment_types</code>; <code>test_method</code> is the English test-method name (<code>Other: </code> plus the method as written in the article for less common methods); multiple values in one cell are separated by <code> | </code>.</li>
           <li>No text from the articles is included. Give the DOI (<code>https://doi.org/&lt;doi&gt;</code>) for every number you report, and check important conclusions against the article.</li></ul>
         <h3>Python example</h3><pre data-copy-pre>import io, zipfile, urllib.request
 import pandas as pd

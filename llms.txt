@@ -25,7 +25,7 @@ Source repository: https://github.com/dzjxzyd/Protein-Database_Functionality
 - `sd` is the standard deviation as reported; `err_low` / `err_high` are the ends of an asymmetric error bar where one was given.
 - Measurement conditions (pH, temperature, concentration, time …) are in `conditions_all` and the `cond_*` columns; they are not the sample treatment. Sample treatment (heating, ultrasound, hydrolysis …) is in `treatment_summary`, `treatment_types` and `treatments.csv`.
 - `measure_name` is the paper's own label for the measurement (e.g. EAI, ESI, WHC). Some table-derived labels end with a footnote letter from the table header (e.g. "WAIc" = WAI with footnote c).
-- Category columns are in Chinese. For English use `property`, `protein_source_std`, `protein_form_std`, `treatment_types`, `treatment_type`, `test_method_en` and `method_summary`. Several values in one cell are separated by " | ".
+- All columns are in English. Normalised columns: `protein_source_std`, `protein_form_std`, `treatment_types`, `treatment_type`; `test_method` is the English test-method name (`Other: <method as written in the article>` for less common methods). Several values in one cell are separated by " | ".
 - No sentences from the articles are included. Report the DOI (https://doi.org/<doi>) with every number, label model-derived values as estimates, and tell the user to check important numbers against the article.
 
 ## Python example

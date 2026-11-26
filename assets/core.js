@@ -601,7 +601,54 @@
   function basketSamples() { return BASKET.map(sampleFromKey).filter((s) => s >= 0); }
 
   // ================================================================ 导出 ==
-  function methodStatus(c) { return c === 0 ? '' : c === 1 ? '原文未写明方法 (not stated)' : c === 2 ? '方法不确定 (unclear)' : '已对应 (matched)'; }
+  // 11-26 用户：下载的表要全英文。导出的每一格在 saveTable 里过一遍 toEnglish：和 scripts/english.py 同一份对照
+  // （assets/terms_en.json，build_site_data.py 生成），算法一样：整格 → 固定句式 → 词组 → 逐段汉字 → 全角标点。
+  let TERMS = null;
+  const HAN_RUN = /[㐀-䶿一-鿿]+/g, HAN_ANY = /[㐀-䶿一-鿿]/;
+  const NEEDS_EN = /[　-〿㐀-䶿一-鿿＀-￯]/, WIDE_CH = /[　-〿＀-￯]/;
+  async function loadTerms() {
+    if (TERMS) return TERMS;
+    try {
+      const ver = document.querySelector('meta[name="data-version"]')?.content || '';
+      const res = await fetch('assets/terms_en.json?v=' + ver, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      TERMS = { exact: j.exact, runs: j.runs, punct: j.punct, comp: j.compounds,
+        pats: j.patterns.map(([p, r]) => [new RegExp(p, 'g'), r.replace(/\\(\d)/g, '$$$1')]) };
+    } catch (e) { TERMS = { exact: {}, runs: {}, punct: {}, comp: [], pats: [] }; }
+    return TERMS;
+  }
+  function toEnglish(text) {
+    if (typeof text !== 'string' || !text || !TERMS || !NEEDS_EN.test(text)) return text;
+    if (Object.prototype.hasOwnProperty.call(TERMS.exact, text)) return TERMS.exact[text];
+    let s = text;
+    for (const [p, r] of TERMS.pats) s = s.replace(p, r);
+    for (const [zh, en] of TERMS.comp) if (s.includes(zh)) s = s.split(zh).join(en);
+    s = s.replace(HAN_RUN, (m, a, str) => {
+      let en = TERMS.runs[m];
+      if (en === undefined) return m;
+      if (/[A-Za-z]/.test(en)) {
+        const b = a + m.length;
+        if (a > 0 && /[\p{L}\p{N})\]]/u.test(str[a - 1])) en = ' ' + en;
+        if (b < str.length && /[\p{L}\p{N}([]/u.test(str[b])) en += ' ';
+      }
+      return en;
+    });
+    if (WIDE_CH.test(s)) {
+      s = s.replace(/(?<=[\p{L}\p{N}_)\]])（/gu, ' (').replace(/(?<=\d)：(?=\d)/g, ':');
+      s = [...s].map((ch) => TERMS.punct[ch] ?? ch).join('');
+    }
+    s = s.replace(/ {2,}/g, ' ').split('( ').join('(').split(' )').join(')').split(' ,').join(',').split(' :').join(':').trim();
+    if (s.includes(' / ') && HAN_ANY.test(text)) {          // 样品别名列表：中文那个译完常和英文那个重复
+      const seen = new Set();
+      s = s.split(' / ').filter((x) => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).join(' / ');
+    }
+    return s;
+  }
+  const englishRows = (rows) => rows.map((r) => r.map(toEnglish));
+  function methodStatus(c) { return c === 0 ? '' : c === 1 ? 'not stated in the article' : c === 2 ? 'unclear (several methods reported; cannot tell which one gave this value)' : 'matched'; }
+  // 测试方法英文名；「Other method」写成 Other: 原文写法（和下载文件一致）
+  const methodEn = (code, raw) => { if (code < 3) return ''; const en = D.dict.method[code][0]; return en === 'Other method' && raw ? 'Other: ' + raw : en; };
   const ingText = (s) => SX(s, 'ings').map(([n, c, a]) => `${n} (${c}${a ? ', ' + a : ''})`).join('; ');
   const VALUE_HEAD = ['doi', 'title', 'journal', 'sample_no', 'sample_name', 'description', 'protein_source', 'protein_source_std',
     'protein_category', 'protein_form', 'protein_form_std', 'protein_conc', 'ingredients', 'treatment', 'treatment_types',
@@ -614,7 +661,7 @@
     return [D.doi[p], PX(p, 'title'), journalName(p), sampleNo(s), SX(s, 'name'), SX(s, 'desc'), SX(s, 'psrc'),
       srcOf(s).map((c) => D.dict.src[c]).join(' | '), D.dict.pcat[D.c.scat[s]], SX(s, 'pform'), D.dict.form[D.c.sform[s]],
       SX(s, 'pconc'), ingText(s), SX(s, 'treat'), ttOf(s).map((c) => D.dict.tt[c]).join(' | '),
-      tcatOf(s).map((k) => TCAT_NAMES[k]).join('、'), D.dict.sys[D.c.ssys[s]]];
+      tcatOf(s).map((k) => X.EN[TCAT_NAMES[k]] || TCAT_NAMES[k]).join(' | '), D.dict.sys[D.c.ssys[s]]];
   }
   function methodOf(i) {
     const mid = VX(i, 'mid');
@@ -626,8 +673,8 @@
     const C = D.c, s = C.vs[i], m = methodOf(i), mc = C.vm[i], vv = C.vv[i];
     return [...sampleCells(s), D.meta.props[C.vp[i]], X.PROP_NAMES[D.meta.props[C.vp[i]]][1], VX(i, 'name'), vv === vv ? +vv.toPrecision(7) : '',
       VX(i, 'vt'), VX(i, 'sd'), VX(i, 'unit'), num(VX(i, 'vstd')) ?? '', VX(i, 'ustd'), VX(i, 'mul'), VX(i, 'lo'), VX(i, 'hi'), VX(i, 'sig'),
-      VX(i, 'cond'), C.vph[i] === C.vph[i] ? +C.vph[i].toFixed(2) : '', mc >= 3 ? D.dict.method[mc][0] : '', VX(i, 'mp'),
-      m ? m[4] : '', methodStatus(mc), C.vo[i] & 1 ? '来源于模型 (model-derived)' : '作者原值 (author-reported)',
+      VX(i, 'cond'), C.vph[i] === C.vph[i] ? +C.vph[i].toFixed(2) : '', methodEn(mc, m ? m[3] : ''), VX(i, 'mp'),
+      m ? m[4] : '', methodStatus(mc), C.vo[i] & 1 ? 'model-derived' : 'author-reported',
       VX(i, 'src'), VX(i, 'item'), VX(i, 'panel'), VX(i, 'series'), VX(i, 'x'), VX(i, 'xu'), VX(i, 'xv')];
   }
   function valueTable(idx, cols) {
@@ -652,12 +699,12 @@
   }
   function methodSheet(papers) {
     const rows = [['doi', 'method_id', 'property', 'test_method', 'method_raw', 'method_summary', 'reference', 'instrument', 'applies_to', 'n_values']];
-    for (const p of papers) for (const m of PX(p, 'methods') || []) rows.push([D.doi[p], m[0], m[1] >= 0 ? D.meta.props[m[1]] : '', m[2] >= 3 ? D.dict.method[m[2]][0] : '', m[3], m[4], m[7], m[8], m[5], num(m[6]) ?? '']);
+    for (const p of papers) for (const m of PX(p, 'methods') || []) rows.push([D.doi[p], m[0], m[1] >= 0 ? D.meta.props[m[1]] : '', methodEn(m[2], m[3]), m[3], m[4], m[7], m[8], m[5], num(m[6]) ?? '']);
     return rows;
   }
   const ABOUT = () => [['PDF · Protein Database of Functionality'], [location.href], ['version', D.meta.release ? D.meta.release.version : ''],
     ['data_updated', D.meta.built], ['exported', new Date().toISOString().slice(0, 19).replace('T', ' ')],
-    ['data_origin', '来源于模型 (model-derived) = value read from a figure by a model (estimate); 作者原值 (author-reported) = value from a table or the main text; * in wide tables = model-derived'],
+    ['data_origin', 'model-derived = value read from a figure by a model (estimate); author-reported = value from a table or the main text; * in wide tables = model-derived'],
     ['license', 'Data CC BY-NC 4.0 (non-commercial use only) — please cite this database and the original articles (DOI)']];
   async function prepareChunks(ks, nRows) {
     const need = [...new Set(ks)].filter((k) => !D.chunkData[k]);
@@ -668,6 +715,9 @@
   }
   // 按格式存表：kind csv / tsv / json / xlsx；sheets 只在 xlsx 时用
   async function saveTable(rows, base, kind, extraSheets) {
+    await loadTerms();
+    rows = englishRows(rows);
+    extraSheets = (extraSheets || []).map((x) => ({ ...x, rows: englishRows(x.rows) }));
     let name = base + '.' + (kind === 'xlsx' ? 'xlsx' : kind);
     if (kind === 'csv') saveBlob(new Blob([csvText(rows)], { type: 'text/csv;charset=utf-8' }), name);
     else if (kind === 'tsv') saveBlob(new Blob([tsvText(rows)], { type: 'text/tab-separated-values;charset=utf-8' }), name);
@@ -774,7 +824,7 @@
     S, readSearch, searchParams, searchHref, clearFilters, activeGroups, removeGroup, ADV_FIELDS, OP_SYM, advText, advValueLabel, advMask,
     parseBatchTokens, batchSets, compute, countWithout, sortResult, resultSamples, resultPapers, result: new Uint32Array(0), MAX_BASKET,
     basketKeys, basketHas, basketAdd, basketRemove, basketClear, basketSamples, saveBasket, VALUE_HEAD, SAMPLE_COLS, sampleCells, methodOf, valueRow,
-    valueTable, wideTable, methodSheet, ABOUT, prepareChunks, saveTable, citations, saveCitations, ingText, chartDl, acSearch, attachAC,
+    valueTable, wideTable, methodSheet, ABOUT, prepareChunks, saveTable, loadTerms, toEnglish, citations, saveCitations, ingText, chartDl, acSearch, attachAC,
     lang: () => LANG, setLang: (l) => { LANG = l; try { localStorage.setItem('lang', l); } catch (e) { /* 存不了就只对这次有效 */ } },
   });
 })();

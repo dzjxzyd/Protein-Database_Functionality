@@ -133,9 +133,9 @@ PDF 汇集了已发表文献中 **17 项食品蛋白质功能特性**的测量�
 | `ingredients.csv` | 一种复配物 | `sample_id`, `name`, `category`, `amount` |
 | `treatments.csv` | 一个样品处理步骤 | `sample_id`, `step_no`, `treatment_method`, `category`, `treatment_type`, `params`, `temperature_c`, `time_min`, `ph`, `pressure_mpa`, `power_w`, `frequency_khz` |
 | `treatment_params.csv` | 一个处理参数 | `sample_id`, `step_no`, `name`, `value`, `unit` |
-| `measurements.csv` | 一个数值 | `measurement_id`, `sample_id`, `property`, `measure_name`, `value`, `sd`, `unit`, `significance`, `value_std`, `unit_std`, `conditions_all`, `test_method`, `test_method_en`, `method_params`, `method_status`, `source_type`, `data_origin`, `source_item` |
+| `measurements.csv` | 一个数值 | `measurement_id`, `sample_id`, `property`, `measure_name`, `value`, `sd`, `unit`, `significance`, `value_std`, `unit_std`, `conditions_all`, `test_method`, `method_params`, `method_status`, `source_type`, `data_origin`, `source_item` |
 | `measurement_conditions.csv` | 一个测定条件 | `measurement_id`, `name`, `value`, `unit` |
-| `methods.csv` | 一种测试方法 | `doi`, `method_id`, `property`, `test_method`, `test_method_en`, `method_raw`, `reference`, `instrument`, `method_params`, `method_summary`, `applies_to` |
+| `methods.csv` | 一种测试方法 | `doi`, `method_id`, `property`, `test_method`, `method_raw`, `reference`, `instrument`, `method_params`, `method_summary`, `applies_to` |
 | `flat_<property>.csv` | 某项性质的一个数值，含样品与论文信息 | 上述相关字段 |
 
 </details>
@@ -146,9 +146,9 @@ PDF 汇集了已发表文献中 **17 项食品蛋白质功能特性**的测量�
 - `value` 是纯数字；原文不是单个数（如「<0.1」）时留空，原样在 `value_text`。
 - 读图数值有纵轴倍率（`multiplier`，如 10^3）时，`value` 是刻度读数，没有乘倍率。
 - `value_std` / `unit_std`：按性质换成标准单位（粒径 nm、ζ-电位 mV、溶解度 % 或 mg/mL、乳化活性 m²/g、乳化稳定性 min 或 %、凝胶强度 Pa 或 N、持水持油 g/g 或 mL/g、巯基二硫键 µmol/g…），单位写法认不出或基准不同的留空；处理温度 °C、时间 min、压力 MPa、功率 W、频率 kHz。
-- 规范化的列（程序按规则从原文列推出，原文列照留）：`protein_source_std`（蛋白来源标准名称，如 Soybean、Milk (bovine)）、`protein_form_std`（Isolate、Hydrolysate…）、`treatment_types` / `treatment_type`（Heating、Ultrasound、Enzymatic hydrolysis…）、`test_method_en`（测试方法英文名）、`method_summary`（英文方法概述，可照着复现）。一格里有多个值时用 ` | ` 隔开。
+- 规范化的列（程序按规则从原文列推出，原文列照留）：`protein_source_std`（蛋白来源标准名称，如 Soybean、Milk (bovine)）、`protein_form_std`（Isolate、Hydrolysate…）、`treatment_types` / `treatment_type`（Heating、Ultrasound、Enzymatic hydrolysis…）、`test_method`（测试方法英文名；不常见的方法写成 `Other: ` 加原文写法）、`method_summary`（英文方法概述，可照着复现）。一格里有多个值时用 ` | ` 隔开。
 - 一个数值的 `method_id`（如 M2）指向 `methods.csv` 里同一 `doi` 的那一行。
-- 其余类别值是中文（网站上可切换英文）。
+- 下载文件全部是英文（1.2.1 版起）；网站中文界面上同样的类别显示为中文。
 
 </details>
 

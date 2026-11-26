@@ -8,11 +8,15 @@ data/download/<表>.csv.zip 分表，data/download/manifest.json 行数、大小
 
     python scripts/build_site_data.py                       # 默认读 D:\protein_database（ACS + Elsevier 合成库）
     python scripts/build_site_data.py --db <数据库目录>
+    python scripts/build_site_data.py --downloads-only      # 只重出下载文件和 manifest（网页数据不动，版本号同步进 index）
 
 数据库由 pipeline.py build-db 生成（每篇 datapoint.md「样品数据」表里的数）。公开版的处理：
   - 不公开原文句子：去掉 samples.evidence、measurements.source_text（及平铺表里的同名列）
   - 读图得到的数标注为来源于模型：model_estimated 换成 data_origin（「来源于模型 (model-derived)」/「作者原值 (author-reported)」）
   - check_note 是程序核对时的内部提醒，不公开
+  - 下载文件全英文（2026-11-26 用户要求）：中文类别、方法状态、读图备注等按 scripts/english.py 的对照表翻译；
+    只有中文的 property_cn 不进下载；test_method 换成英文名（「Other method」写成 Other: 原文写法），去掉 test_method_en；
+    压缩包里只附英文 README 和英文数据许可。网页导出用同一份对照（assets/terms_en.json）。
 
 网页按需加载（2026-10-27 用户要求「为大数据量做按需加载」，数据涨十倍也能用）：
   data/index.json.gz   词表（期刊、蛋白来源、处理类型、测试方法、单位…）、DOI、分块范围、二进制列的位置
@@ -38,6 +42,9 @@ import time
 import unicodedata
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import english                                     # noqa: E402  下载文件和网页导出的中英对照
+
 DB_DIR = r'D:\protein_database'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data')
@@ -45,8 +52,8 @@ PROPS = ['solubility', 'emulsifying', 'foaming', 'gelling', 'water_holding', 'oi
          'zeta_potential', 'pdi', 'sulfhydryl', 'disulfide', 'surface_hydrophobicity', 'turbidity',
          'degree_of_hydrolysis', 'free_amino', 'encapsulation', 'antioxidant']
 MODEL_SOURCES = ('图反读', '图片表格反读')
-ORIGIN_MODEL = '来源于模型 (model-derived)'
-ORIGIN_AUTHOR = '作者原值 (author-reported)'
+ORIGIN_MODEL = 'model-derived'                 # 下载文件里的 data_origin（11-26 起全英文）
+ORIGIN_AUTHOR = 'author-reported'
 PRIVATE_COLS = {'evidence', 'source_text', 'check_note', 'model_estimated'}
 TABLES = ['papers', 'samples', 'ingredients', 'treatments', 'treatment_params', 'measurements',
           'measurement_conditions', 'methods', 'flat_measurements']
@@ -75,6 +82,14 @@ RELEASES = [                                   # 用户 2026-11-02 定：这一�
      'en': 'Added Wiley: 49,978 papers from 149 journals of eight publishers, 390,530 samples and 1,929,357 values. Figures '
            'whose readings were flagged (mismatched axes, series or samples) were re-read under the current rules, and data '
            'points and test methods re-extracted.'},
+    {'version': '1.2.1', 'date': '2026-11-26',
+     'zh': '下载文件全部改成英文：类别、方法状态、数值出处、读图备注等由中文换成英文；test_method 改为英文名'
+           '（「其他方法」写成 Other: 原文写法），去掉 test_method_en 和只有中文的 property_cn；数据本身不变。'
+           '网页导出的检索结果也是英文。',
+     'en': 'Download files are now entirely in English: category values, method status, data origin and figure notes were '
+           'translated from Chinese; test_method now holds the English method name ("Other: <method as written>" for other '
+           'methods), and test_method_en and the Chinese-only property_cn were dropped. The data are unchanged. Search-result '
+           'exports from the website are in English too.'},
 ]
 
 
@@ -176,7 +191,9 @@ def site_files(t, built):
 
     journals, pcat, sysv, form = Vocab(), Vocab(), Vocab(), Vocab([''])
     src, tt, unit = Vocab(), Vocab(), Vocab([''])
-    method = Vocab([('', ''), ('', ''), ('', '')])        # 0 没提取、1 原文未写明、2 不确定，其余是测试方法（英文, 中文）
+    # 0 没提取、1 原文未写明、2 不确定，其余是测试方法（英文, 中文）。三个占位必须各不相同：11-26 前写成三个
+    # ('', '')，词表去重后只占了 0 号，双缩脲法拿到 1、其他方法拿到 2，网页上被当成「原文未写明」「方法不确定」
+    method = Vocab([('', ''), ('not stated', '原文未写明方法'), ('unclear', '方法不确定')])
     m_of = {}                                               # (doi, M1) → 编码
     p_methods = [[] for _ in papers]
     for r in methods:
@@ -346,10 +363,68 @@ def stamp_versions():
 
 
 def public_cols(head):
-    keep = [c for c in head if c not in PRIVATE_COLS]
+    keep = [c for c in head if c not in PRIVATE_COLS and c not in english.DROP_COLS and c != 'test_method_en']
     if 'model_estimated' in head:
         keep.insert(keep.index('source_type') + 1, 'data_origin')
     return keep
+
+
+class EnglishRows:
+    """把数据库的一行变成下载文件的一行（全英文）。raw_of：(doi, method_id) → 原文写的方法名，给「Other method」用。"""
+    def __init__(self, head, keep, raw_of):
+        self.idx = {c: i for i, c in enumerate(head)}
+        self.keep, self.raw_of = keep, raw_of
+        self.left = {}                                       # 翻译后还剩汉字的格子数（按列），应为 0
+
+    def test_method(self, row):
+        g = lambda c: row[self.idx[c]] if c in self.idx else ''
+        en = g('test_method_en')
+        if en == 'Other method':
+            raw = g('method_raw') or self.raw_of.get((g('doi'), g('method_id')), '')
+            return 'Other: ' + english.translate(raw) if raw else en
+        return en or english.translate(g('test_method'))
+
+    def __call__(self, row):
+        out = []
+        for c in self.keep:
+            if c == 'data_origin':
+                v = ORIGIN_MODEL if row[self.idx['model_estimated']] == '是' else ORIGIN_AUTHOR
+            elif c == 'test_method':
+                v = self.test_method(row)
+            else:
+                v = english.translate_cell(c, row[self.idx[c]])
+            if c not in english.KEEP_COLS and english.leftover(v):
+                self.left[c] = self.left.get(c, 0) + 1
+            out.append(v)
+        return out
+
+
+def zip_docs():
+    """跟着每个下载文件走的说明：英文 README（去掉指向中文版的链接）、英文数据许可（双语文件里去掉中文行）、logo。"""
+    docs = {}
+    path = os.path.join(ROOT, 'README.md')
+    if os.path.exists(path):
+        lines = io.open(path, encoding='utf-8').read().split('\n')
+        docs['README.md'] = '\n'.join(l for l in lines if 'README.zh-CN.md' not in l).encode('utf-8')
+    path = os.path.join(ROOT, 'LICENSE-DATA.md')
+    if os.path.exists(path):
+        out, bullet = [], False
+        for line in io.open(path, encoding='utf-8').read().split('\n'):
+            if english.leftover(line):
+                if line.startswith('#') and ' / ' in line:           # 「# 数据许可 / Data License」
+                    out.append('# ' + line.split(' / ', 1)[1])
+                bullet = bullet or line.startswith('- ')
+                continue
+            if bullet and line.startswith('  '):                     # 中文条目被去掉后，英文那行补上条目符号
+                line = '- ' + line.lstrip()
+            bullet = False
+            out.append(line)
+        docs['LICENSE-DATA.md'] = re.sub(r'\n{3,}', '\n\n', '\n'.join(out)).encode('utf-8')
+    for rel in ('assets/ai4fh.svg', 'assets/ai4fh-white.svg'):
+        if os.path.exists(os.path.join(ROOT, rel)):
+            with open(os.path.join(ROOT, rel), 'rb') as fh:
+                docs[rel] = fh.read()
+    return docs
 
 
 class ZipCSV:
@@ -394,7 +469,13 @@ def write_downloads(db, built, docs):
     stamp = tuple(int(x) for x in built.split('-')) + (0, 0, 0)
     dl = os.path.join(OUT, 'download')
     os.makedirs(dl, exist_ok=True)
-    files, props = [], []
+    files, props, left = [], [], {}
+    raw_of = {}                                               # (doi, method_id) → 原文写的方法名
+    src = os.path.join(db, 'methods.csv')
+    if os.path.exists(src):
+        with io.open(src, encoding='utf-8-sig', newline='') as fh:
+            for m in csv.DictReader(fh):
+                raw_of[(m['doi'], m['method_id'])] = m.get('method_raw', '')
     for name in TABLES:
         src = os.path.join(db, name + '.csv')
         if name == 'flat_measurements' or not os.path.exists(src):
@@ -403,39 +484,72 @@ def write_downloads(db, built, docs):
             r = csv.reader(fh)
             head = next(r)
             keep = public_cols(head)
-            idx = {c: i for i, c in enumerate(head)}
-            me = idx.get('model_estimated')
+            conv = EnglishRows(head, keep, raw_of)
             z = ZipCSV(os.path.join(dl, name + '.csv.zip'), name + '.csv', keep, stamp, docs)
             for row in r:
-                z.row([(ORIGIN_MODEL if row[me] == '是' else ORIGIN_AUTHOR) if c == 'data_origin' else row[idx[c]] for c in keep])
+                z.row(conv(row))
             files.append(dict(table=name, path='data/download/%s.csv.zip' % name, cols=len(keep), **z.close()))
+            for c, n in conv.left.items():
+                left['%s.%s' % (name, c)] = n
     src = os.path.join(db, 'flat_measurements.csv')
     if os.path.exists(src):
         with io.open(src, encoding='utf-8-sig', newline='') as fh:
             r = csv.reader(fh)
             head = next(r)
             keep = public_cols(head)
-            idx = {c: i for i, c in enumerate(head)}
-            me, ip = idx.get('model_estimated'), idx['property']
+            conv = EnglishRows(head, keep, raw_of)
+            ip = head.index('property')
             writers = {}
             for row in r:
                 prop = row[ip]
                 if prop not in writers:
                     writers[prop] = ZipCSV(os.path.join(dl, 'flat_%s.csv.zip' % prop), 'flat_%s.csv' % prop, keep, stamp, docs)
-                writers[prop].row([(ORIGIN_MODEL if row[me] == '是' else ORIGIN_AUTHOR) if c == 'data_origin' else row[idx[c]]
-                                   for c in keep])
+                writers[prop].row(conv(row))
+            for c, n in conv.left.items():
+                left['flat.%s' % c] = n
         for prop in sorted(writers, key=lambda x: PROPS.index(x) if x in PROPS else 99):
             props.append(dict(property=prop, path='data/download/flat_%s.csv.zip' % prop, cols=len(keep), **writers[prop].close()))
     for old in (os.path.join(OUT, 'protein_db_csv.zip'), os.path.join(dl, 'flat_measurements.csv.zip')):
         if os.path.exists(old):                               # 以前的「全部数据」总包和整张平铺表，七家合库后太大，不再出
             os.remove(old)
+    if left:
+        print('！下载文件里还有没翻译的汉字（列：格子数），请补 scripts/english.py：%s' % left)
     return files, props
+
+
+def manifest_release():
+    """manifest.json 给 AI 和脚本看：只放英文说明。"""
+    r = RELEASES[-1]
+    return {'version': r['version'], 'date': r['date'], 'notes': r['en']}
+
+
+def sync_index_release():
+    """--downloads-only 时网页数据不重出，只把 index.json.gz 里的版本号和更新日志换成最新的（首页、下载页、更新日志页读这里）。"""
+    path = os.path.join(OUT, 'index.json.gz')
+    with open(path, 'rb') as fh:
+        index = json.loads(gzip.decompress(fh.read()).decode('utf-8'))
+    index['meta']['release'], index['meta']['releases'] = RELEASES[-1], RELEASES[::-1]
+    with open(path, 'wb') as fh:
+        fh.write(gz_json(index))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='数据库 CSV → 网站数据 + 公开下载文件')
     ap.add_argument('--db', default=DB_DIR, help='数据库目录，默认 %s' % DB_DIR)
+    ap.add_argument('--downloads-only', action='store_true', help='只重出下载文件和 manifest，网页数据不动（只同步版本号）')
     args = ap.parse_args(argv)
+    english.write_terms(os.path.join(ROOT, 'assets', 'terms_en.json'))
+    if args.downloads_only:
+        built = time.strftime('%Y-%m-%d', time.localtime(max(os.path.getmtime(os.path.join(args.db, n + '.csv'))
+                                                             for n in TABLES if os.path.exists(os.path.join(args.db, n + '.csv')))))
+        tables, props = write_downloads(args.db, built, zip_docs())
+        with io.open(os.path.join(OUT, 'download', 'manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump({'release': manifest_release(), 'built': built, 'files': tables, 'props': props}, fh, ensure_ascii=False, indent=1)
+        sync_index_release()
+        stamp_versions()
+        dls = [f['bytes'] for f in tables + props]
+        print('下载文件 %d 个共 %.1f MB（最大 %.1f MB）' % (len(dls), sum(dls) / 1e6, max(dls) / 1e6))
+        return
     t = {name: read(args.db, name, MEM_COLS.get(name)) for name in MEM_TABLES
          if name not in OPTIONAL or os.path.exists(os.path.join(args.db, name + '.csv'))}
     # 「数据更新」写数据库文件的日期（只改网页、重跑本脚本时不变）
@@ -464,13 +578,8 @@ def main(argv=None):
     old = os.path.join(OUT, 'db.json.gz')
     if os.path.exists(old):
         os.remove(old)
-    docs = {}
-    for doc in ('README.md', 'README.zh-CN.md', 'LICENSE-DATA.md', 'assets/ai4fh.svg', 'assets/ai4fh-white.svg'):
-        if os.path.exists(os.path.join(ROOT, doc)):
-            with open(os.path.join(ROOT, doc), 'rb') as fh:
-                docs[doc] = fh.read()
-    tables, props = write_downloads(args.db, built, docs)
-    manifest = {'release': RELEASES[-1], 'built': built, 'files': tables, 'props': props}
+    tables, props = write_downloads(args.db, built, zip_docs())
+    manifest = {'release': manifest_release(), 'built': built, 'files': tables, 'props': props}
     with io.open(os.path.join(OUT, 'download', 'manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=1)
     stamp_versions()
