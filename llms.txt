@@ -45,7 +45,11 @@ print(soy.groupby('unit_std')['value_std'].describe())
 
 ## Citation and licence
 
-Data: CC BY-NC 4.0 (non-commercial use only; the values were extracted under publishers' text and data mining terms). Credit "PDF · Protein Database of Functionality" (URL and version from manifest.json) and cite the original articles the values come from. Code: MIT.
+Data: CC BY-NC 4.0 (non-commercial use only; the values were extracted under publishers' text and data mining terms). Cite the preprint: Xu, D.-Y., Xue, Q.-D., & Du, Z. (2026). Protein Database of Functionality (PDF): 1.9 million food protein functional property values mined from figures and text with large language models. ChemRxiv. https://doi.org/10.26434/chemrxiv.15014197/v2 (https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2). Give the database version from manifest.json and cite the original articles the values come from. Code: MIT.
+
+## Contributing data
+
+Users can add their own measurements. Prepare a submission with contribute/PROMPT.md (format: contribute/example_submission.json; check it with `python scripts/validate_submission.py file.json`), then open an issue with the "Data submission" form: https://github.com/dzjxzyd/Protein-Database_Functionality/issues/new?template=data_submission.yml . Agents with GitHub access can run `gh issue create --repo dzjxzyd/Protein-Database_Functionality --title "[Data submission] <short title>" --body-file body.md`, where body.md has a line "### Submission data (JSON)" followed by the JSON in a ```json block; a bot replies with the format check. Contributors are listed in contributors.json.
 
 ## Contact
 

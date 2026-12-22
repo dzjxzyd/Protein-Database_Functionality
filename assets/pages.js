@@ -79,11 +79,13 @@
         <form class="hero-search" id="hero-form" role="search"><select id="hero-fld" aria-label="${esc(t('fld_all'))}">${fields.map((f) => `<option value="${f}">${esc(t('fld_' + f))}</option>`).join('')}</select>
           <div class="ac"><input id="hero-q" type="search" placeholder="${esc(t('h_ph'))}" aria-label="${esc(t('h_ph'))}"></div><button class="go" type="submit">${ic('search')}${esc(t('h_go'))}</button></form>
         <div class="hero-links"><span class="ex">${esc(t('h_try'))}${EXAMPLES.map((e) => `<a href="${hrefSearch(e.p)}">${esc(e[L])}</a>`).join('')}</span></div>
-        <div class="hero-links"><a href="#/search?tab=adv">${esc(t('h_adv'))}</a><a href="#/browse">${esc(t('h_browse'))}</a><a href="#/help">${esc(t('h_help'))}</a></div>
+        <div class="hero-links"><a href="#/search?tab=adv">${esc(t('h_adv'))}</a><a href="#/browse">${esc(t('h_browse'))}</a><a href="#/help">${esc(t('h_help'))}</a><a href="#/help?s=cite">${esc(t('h_cite'))}</a></div>
         <div class="hero-stats">${[['doc', D.nP, 'h_papers', hrefSearch({ view: 'p' })], ['flask', D.nS, 'h_samples', hrefSearch({ view: 's' })], ['chart', D.nV, 'h_values', '#/search'],
           ['leaf', nSrc, 'h_sources', '#/browse?tab=src'], ['wave', nTT, 'h_ttypes', '#/browse?tab=tt']].map(([i, n, k, h]) => `<a href="${h}">${ic(i, '')}<b>${fmt(n)}</b><span>${esc(t(k))}</span></a>`).join('')}</div>
       </div></section>
       <div class="wrap page">
+        <a class="contrib-banner" href="#/contribute"><span class="cb-ic">${ic('people')}</span><span class="cb-text"><b>${esc(t('cb_title'))}</b><span>${esc(t('cb_lead'))}</span></span>
+          <span class="cb-steps">${['cb_s1', 'cb_s2', 'cb_s3'].map((k, i) => `<span><i>${i + 1}</i>${esc(t(k))}</span>`).join('')}</span><span class="btn cb-go">${esc(t('cb_btn'))} →</span></a>
         <div class="grid-3 home-charts">
           <section class="card">${cardHead(t('h_props'), t('h_props_sub'))}<div class="chart-box" id="d-props"></div>${cardFoot(`<a href="#/stats">${esc(t('h_props_more'))}</a>`, 'd-props')}</section>
           <section class="card">${cardHead(t('h_src'), t('h_src_sub'))}<div class="chart-box" id="d-src"></div>${cardFoot(`<a href="#/browse?tab=src">${esc(t('h_src_more', { n: fmt(nSrc) }))}</a>`, 'd-src')}</section>
@@ -521,5 +523,41 @@
     $('s-csv').onclick = () => dl('csv'); $('s-xlsx').onclick = () => dl('xlsx');
   }
 
-  A.pages = { renderHome, renderProps, renderBrowse, renderStats, renderProperty, renderDownload, renderHelp, renderChangelog, renderBasket, renderCompare, renderPaper, renderSample };
+  // ================================================================ 共建数据库 ==
+  // 12-22 导师：最显眼的地方放共建途径——湿实验的人用 DeepSeek 等 AI 助手整理数据，经 GitHub 提交审核后并入总库，贡献者在网站和 GitHub 展示
+  const REPO_URL = 'https://github.com/dzjxzyd/Protein-Database_Functionality';
+  const FORM_URL = REPO_URL + '/issues/new?template=data_submission.yml';
+  async function renderContribute() {
+    const el = $('view-contribute'), ver = document.querySelector('meta[name="data-version"]')?.content || '';
+    const steps = [1, 2, 3, 4].map((k) => `<li class="card"><span class="ct-n">${k}</span><b>${esc(t('ct_s' + k))}</b><p>${t('ct_s' + k + '_d').split('{FORM}').join(FORM_URL)}</p></li>`).join('');
+    el.innerHTML = `<div class="wrap page"><div class="page-title">${ic('people')}<h1>${esc(t('ct_title'))}</h1></div><p class="page-sub">${esc(t('ct_lead'))}</p>
+      <ol class="ct-steps mt">${steps}</ol>
+      <section class="card mt"><div class="card-head"><h3>${esc(t('ct_prompt_h'))}</h3></div><div class="card-body"><p class="hint" style="margin-top:0">${esc(t('ct_prompt_d'))}</p>
+        <div class="ct-actions"><button class="btn" type="button" id="ct-copy">${ic('copy')}${esc(t('ct_copy'))}</button>
+          <a class="btn ghost" href="https://chat.deepseek.com/" target="_blank" rel="noopener">${esc(t('ct_open_ds'))} ↗</a>
+          <a class="btn ghost" href="${FORM_URL}" target="_blank" rel="noopener">${esc(t('ct_form'))} ↗</a>
+          <a class="btn ghost" href="contribute/example_submission.json" target="_blank" rel="noopener">${esc(t('ct_example'))}</a></div>
+        <pre class="ct-prompt" id="ct-prompt">${esc(t('loading'))}</pre></div></section>
+      <div class="grid-2 mt"><section class="card"><div class="card-head"><h3>${esc(t('ct_what_h'))}</h3></div><div class="card-body ct-text">${t('ct_what')}</div></section>
+        <section class="card"><div class="card-head"><h3>${esc(t('ct_review_h'))}</h3></div><div class="card-body ct-text">${t('ct_review')}</div></section></div>
+      <section class="card mt"><div class="card-head"><h3>${esc(t('ct_people_h'))}</h3></div><div class="card-body ct-text" id="ct-people">${esc(t('loading'))}</div></section>
+      <p class="hint mt">${t('ct_agents')}</p></div>`;
+    let prompt = '';
+    try {
+      const r = await fetch('contribute/PROMPT.md?v=' + ver, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      prompt = await r.text();
+      $('ct-prompt').textContent = prompt;
+    } catch (e) { $('ct-prompt').textContent = t('ct_prompt_fail'); }
+    $('ct-copy').onclick = async () => { if (prompt && await A.copyText(prompt)) toast(t('copied')); };
+    try {
+      const r = await fetch('contributors.json?v=' + ver, { cache: 'no-cache' });
+      const c = await r.json();
+      const who = (list) => list.map((p) => `<li><b>${esc(p.name)}</b>${p.affiliation ? ' · ' + esc(p.affiliation) : ''}${p.orcid ? ` · <a href="https://orcid.org/${esc(p.orcid)}" target="_blank" rel="noopener">ORCID</a>` : ''}${p.contribution ? ' — ' + esc(p.contribution) : ''}</li>`).join('');
+      $('ct-people').innerHTML = `<p><b>${esc(t('ct_team'))}</b></p><ul>${who(c.team || [])}</ul><p><b>${esc(t('ct_contrib'))}</b></p>`
+        + ((c.contributors || []).length ? `<ul>${who(c.contributors)}</ul>` : `<p class="dim">${esc(t('ct_none'))}</p>`);
+    } catch (e) { $('ct-people').textContent = t('ct_prompt_fail'); }
+  }
+
+  A.pages = { renderHome, renderContribute, renderProps, renderBrowse, renderStats, renderProperty, renderDownload, renderHelp, renderChangelog, renderBasket, renderCompare, renderPaper, renderSample };
 })();

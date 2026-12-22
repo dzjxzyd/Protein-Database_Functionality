@@ -15,9 +15,11 @@
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/changelog"><img src="https://img.shields.io/badge/release-1.2-24634a" alt="Release 1.2"></a>
+  <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/changelog"><img src="https://img.shields.io/badge/release-1.2.1-24634a" alt="Release 1.2.1"></a>
   <a href="LICENSE-DATA.md"><img src="https://img.shields.io/badge/data-CC_BY--NC_4.0-25658a" alt="Data license: CC BY-NC 4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-5c6370" alt="Code license: MIT"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-d97706" alt="Contributions welcome"></a>
+  <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2"><img src="https://img.shields.io/badge/preprint-ChemRxiv-b31b1b" alt="Preprint on ChemRxiv"></a>
 </p>
 
 <h2 align="center">Online database</h2>
@@ -30,13 +32,47 @@ This GitHub repository contains the website source code, data files and document
   <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/">Database home</a> &nbsp;·&nbsp; <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/search">Search the dataset</a> &nbsp;·&nbsp; <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/download">Download data</a> &nbsp;·&nbsp; <a href="llms.txt">AI guide</a> &nbsp;·&nbsp; <a href="https://dzjxzyd.github.io/ai4fh-lab/">AI4FH Lab</a>
 </p>
 
+
+<h2 align="center">Contribute your data</h2>
+<p align="center">Measured protein solubility, emulsifying, foaming, gelling or another of the 17 properties?<br>
+Add your data to PDF — <strong>no coding needed</strong>: an AI assistant such as DeepSeek prepares the submission for you.</p>
+
+<table align="center"><tr>
+<td align="center"><b>1 · Prepare</b><br>your article (PDF)<br>or your own data</td>
+<td align="center"><b>2 · Ask an AI assistant</b><br>paste our <a href="contribute/PROMPT.md">prompt</a> into<br>DeepSeek, ChatGPT or Claude</td>
+<td align="center"><b>3 · Submit on GitHub</b><br>paste its JSON into the<br><a href="https://github.com/dzjxzyd/Protein-Database_Functionality/issues/new?template=data_submission.yml">submission form</a></td>
+<td align="center"><b>4 · Get credited</b><br>reviewed and merged into the next release;<br>your name on the website and here</td>
+</tr></table>
+
+<p align="center"><strong><a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/contribute">How to contribute, step by step →</a></strong> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Contributing guide</a> &nbsp;·&nbsp; <a href="#contributors">Contributors</a></p>
+
 ---
 
 PDF brings together literature-derived measurements of **17 food protein functional properties**. Each value is linked to its protein sample, composition, added ingredients, processing history and measurement method—so you can compare the experimental context as well as the number.
 
 **Start in your browser:** search, compare and download data without installing software or creating an account.
 
-[Overview](#overview) · [Get started](#get-started) · [Features](#features) · [Data quality](#data-quality) · [Downloads](#downloads) · [For AI agents](#for-ai-agents) · [Development](#development) · [License](#license)
+[Citation](#citation) · [Overview](#overview) · [Get started](#get-started) · [Features](#features) · [Data quality](#data-quality) · [Downloads](#downloads) · [For AI agents](#for-ai-agents) · [Development](#development) · [License](#license)
+
+## Citation
+
+If you use PDF, please cite the preprint ([ChemRxiv](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2)):
+
+> Xu, D.-Y., Xue, Q.-D., & Du, Z. (2026). Protein Database of Functionality (PDF): 1.9 million food protein functional property values mined from figures and text with large language models. *ChemRxiv*. https://doi.org/10.26434/chemrxiv.15014197/v2
+
+```bibtex
+@article{xu2026pdf,
+  title   = {Protein Database of Functionality ({PDF}): 1.9 million food protein functional property values mined from figures and text with large language models},
+  author  = {Xu, Dong-Yang and Xue, Qi-Dong and Du, Zhenjiao},
+  journal = {ChemRxiv},
+  note    = {Preprint},
+  year    = {2026},
+  doi     = {10.26434/chemrxiv.15014197/v2},
+  url     = {https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2}
+}
+```
+
+Please also cite the original articles of the values you use (every record carries its DOI). GitHub's "Cite this repository" button gives the same reference ([`CITATION.cff`](CITATION.cff)).
 
 ## Overview
 
@@ -192,6 +228,13 @@ Review the generated changes before committing and pushing a release. Newly gene
 The website is fully static (`index.html` + `assets/`: `i18n.js` text, `core.js` data and filters, `search.js` search page, `pages.js` other pages, `main.js` routing, `charts.js` charts, `xlsx.js` Excel export). Data are loaded on demand (`data/index.*` on opening, `data/chunk/` as needed) and filtered, plotted and exported in the browser; no server is needed. Local preview: `python scripts/serve.py`, then open http://localhost:8765.
 
 </details>
+
+## Contributors
+
+Database team: Dongyang Xu and Zhenjiao Du (AI4FH Lab, University College Dublin).
+
+Researchers who contribute data are listed here and on the [website](https://dzjxzyd.github.io/Protein-Database_Functionality/#/contribute) (source: [`contributors.json`](contributors.json)).
+No external contributions yet — [be the first](CONTRIBUTING.md).
 
 ## Contact
 

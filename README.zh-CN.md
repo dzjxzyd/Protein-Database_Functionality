@@ -15,9 +15,11 @@
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 <p align="center">
-  <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/changelog"><img src="https://img.shields.io/badge/release-1.2-24634a" alt="Release 1.2"></a>
+  <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/changelog"><img src="https://img.shields.io/badge/release-1.2.1-24634a" alt="Release 1.2.1"></a>
   <a href="LICENSE-DATA.md"><img src="https://img.shields.io/badge/data-CC_BY--NC_4.0-25658a" alt="Data license: CC BY-NC 4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-5c6370" alt="Code license: MIT"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-d97706" alt="Contributions welcome"></a>
+  <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2"><img src="https://img.shields.io/badge/preprint-ChemRxiv-b31b1b" alt="Preprint on ChemRxiv"></a>
 </p>
 
 <h2 align="center">在线数据库入口</h2>
@@ -30,13 +32,47 @@
   <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/">数据库首页</a> &nbsp;·&nbsp; <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/search">检索数据</a> &nbsp;·&nbsp; <a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/download">下载数据</a> &nbsp;·&nbsp; <a href="llms.txt">AI 使用指南</a> &nbsp;·&nbsp; <a href="https://dzjxzyd.github.io/ai4fh-lab/">AI4FH Lab</a>
 </p>
 
+
+<h2 align="center">共建数据库</h2>
+<p align="center">测过蛋白质的溶解度、乳化性、起泡性、凝胶性等 17 项性质中的任何一项？欢迎把你的数据加进 PDF。<br>
+<strong>不需要会写代码</strong>：用 DeepSeek 等 AI 助手就能整理好提交内容。</p>
+
+<table align="center"><tr>
+<td align="center"><b>1 · 准备</b><br>论文 PDF<br>或自己的数据</td>
+<td align="center"><b>2 · 交给 AI 整理</b><br>把我们的<a href="contribute/PROMPT.md">提示词</a>发给<br>DeepSeek、ChatGPT 或 Claude</td>
+<td align="center"><b>3 · 在 GitHub 提交</b><br>把它生成的 JSON 粘贴到<br><a href="https://github.com/dzjxzyd/Protein-Database_Functionality/issues/new?template=data_submission.yml">提交表单</a></td>
+<td align="center"><b>4 · 署名</b><br>审核后并入下一版数据库，<br>名字列在网站和这里</td>
+</tr></table>
+
+<p align="center"><strong><a href="https://dzjxzyd.github.io/Protein-Database_Functionality/#/contribute">一步步看怎么提交 →</a></strong> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">贡献指南</a> &nbsp;·&nbsp; <a href="#贡献者">贡献者</a></p>
+
 ---
 
 PDF 汇集了已发表文献中 **17 项食品蛋白质功能特性**的测量数据。每个数值都关联到具体样品、蛋白组成、复配物、处理条件与测试方法，便于在比较数值的同时理解其完整实验背景。
 
 **直接在浏览器中使用：** 无需安装软件或注册账号，即可检索、比较与下载数据。
 
-[数据概览](#数据概览) · [快速开始](#快速开始) · [主要功能](#主要功能) · [数据质量](#数据质量) · [数据下载](#数据下载) · [供 AI 助手使用](#供-ai-助手使用) · [开发与维护](#开发与维护) · [许可](#许可)
+[引用](#引用) · [数据概览](#数据概览) · [快速开始](#快速开始) · [主要功能](#主要功能) · [数据质量](#数据质量) · [数据下载](#数据下载) · [供 AI 助手使用](#供-ai-助手使用) · [开发与维护](#开发与维护) · [许可](#许可)
+
+## 引用
+
+使用 PDF 时请引用我们的预印本（[ChemRxiv](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2)）：
+
+> Xu, D.-Y., Xue, Q.-D., & Du, Z. (2026). Protein Database of Functionality (PDF): 1.9 million food protein functional property values mined from figures and text with large language models. *ChemRxiv*. https://doi.org/10.26434/chemrxiv.15014197/v2
+
+```bibtex
+@article{xu2026pdf,
+  title   = {Protein Database of Functionality ({PDF}): 1.9 million food protein functional property values mined from figures and text with large language models},
+  author  = {Xu, Dong-Yang and Xue, Qi-Dong and Du, Zhenjiao},
+  journal = {ChemRxiv},
+  note    = {Preprint},
+  year    = {2026},
+  doi     = {10.26434/chemrxiv.15014197/v2},
+  url     = {https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2}
+}
+```
+
+同时请引用所用数值的原始论文（每条记录都附 DOI）。GitHub 页面右侧的「Cite this repository」按钮给出同样的引用（[`CITATION.cff`](CITATION.cff)）。
 
 ## 数据概览
 
@@ -203,6 +239,13 @@ python scripts/build_site_data.py --db <database-folder>
 后续重新生成的下载压缩包会附带中英文 README、logo 资源和数据许可。
 
 </details>
+
+## 贡献者
+
+数据库团队：Dongyang Xu、Zhenjiao Du（都柏林大学 AI4FH 实验室）。
+
+提交数据的研究者会列在这里和[网站](https://dzjxzyd.github.io/Protein-Database_Functionality/#/contribute)上（名单文件：[`contributors.json`](contributors.json)）。
+目前还没有外部贡献——[欢迎成为第一位](CONTRIBUTING.md)。
 
 ## 联系方式
 

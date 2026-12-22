@@ -1,0 +1,62 @@
+name: Data submission
+description: Contribute food protein functionality data to PDF (prepared with an AI assistant such as DeepSeek)
+title: "[Data submission] "
+labels: ["data-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing to **PDF · Protein Database of Functionality**!
+
+        1. Prepare your data with the prompt on the [Contribute page](https://dzjxzyd.github.io/Protein-Database_Functionality/#/contribute) — paste it into DeepSeek, ChatGPT, Claude or another AI assistant together with your paper or data.
+        2. Paste the JSON the assistant produces into **Submission data (JSON)** below and click **Create**.
+        3. A bot checks the format and comments here within a few minutes. The maintainers then review the values against the source and add them to the next release; your name is added to the contributor list on the website and on GitHub.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: As it should appear in the contributor list.
+    validations:
+      required: true
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation
+    validations:
+      required: true
+  - type: input
+    id: orcid
+    attributes:
+      label: ORCID (optional)
+      placeholder: 0000-0000-0000-0000
+  - type: input
+    id: source
+    attributes:
+      label: Source of the data
+      description: DOI of the article, or "unpublished" with a one-line description.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Submission data (JSON)
+      description: Paste the whole JSON block produced with the prompt.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Supporting files (optional)
+      description: Drag in the article, the original table or the raw data so the reviewers can check the values.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes for the reviewers (optional)
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Agreement
+      options:
+        - label: I have the right to share these data. I agree that they are released under CC BY-NC 4.0 as part of PDF, with my name in the contributor list.
+          required: true

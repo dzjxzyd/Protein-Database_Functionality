@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use PDF, please cite the preprint below, together with the original articles of the values you use."
+title: "PDF · Protein Database of Functionality"
+type: dataset
+authors:
+  - family-names: Xu
+    given-names: Dong-Yang
+    orcid: "https://orcid.org/0009-0000-6311-5102"
+  - family-names: Xue
+    given-names: Qi-Dong
+  - family-names: Du
+    given-names: Zhenjiao
+url: "https://dzjxzyd.github.io/Protein-Database_Functionality/"
+repository-code: "https://github.com/dzjxzyd/Protein-Database_Functionality"
+license:
+  - CC-BY-NC-4.0
+  - MIT
+version: "1.2.1"
+date-released: "2026-11-26"
+preferred-citation:
+  type: article
+  status: preprint
+  title: "Protein Database of Functionality (PDF): 1.9 million food protein functional property values mined from figures and text with large language models"
+  authors:
+    - family-names: Xu
+      given-names: Dong-Yang
+      orcid: "https://orcid.org/0009-0000-6311-5102"
+    - family-names: Xue
+      given-names: Qi-Dong
+    - family-names: Du
+      given-names: Zhenjiao
+  journal: ChemRxiv
+  year: 2026
+  doi: "10.26434/chemrxiv.15014197/v2"
+  url: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2"

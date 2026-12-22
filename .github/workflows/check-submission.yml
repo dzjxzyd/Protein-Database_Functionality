@@ -1,0 +1,31 @@
+name: Check data submission
+
+# Runs when an issue created with the "Data submission" form is opened or edited:
+# checks the pasted JSON with scripts/validate_submission.py and posts the result as a comment.
+# The issue text is only read from an environment variable and parsed as JSON, never executed.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    if: contains(github.event.issue.body, '### Submission data (JSON)')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/validate_submission.py
+          sparse-checkout-cone-mode: false
+      - name: Validate the submission
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 scripts/validate_submission.py --issue-body-env ISSUE_BODY --markdown > report.md || true
+      - name: Comment the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file report.md

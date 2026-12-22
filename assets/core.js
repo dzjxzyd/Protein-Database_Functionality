@@ -79,6 +79,7 @@
     bell: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     home: '<path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-5.5h-5V20.5H5a1 1 0 0 1-1-1z"/>',
+    people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.4 14.3a4.6 4.6 0 0 1 5.1 4.7"/>',
     robot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
     ring: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M20.5 12h-5M12 20.5v-5M3.5 12h5"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
@@ -705,7 +706,8 @@
   const ABOUT = () => [['PDF · Protein Database of Functionality'], [location.href], ['version', D.meta.release ? D.meta.release.version : ''],
     ['data_updated', D.meta.built], ['exported', new Date().toISOString().slice(0, 19).replace('T', ' ')],
     ['data_origin', 'model-derived = value read from a figure by a model (estimate); author-reported = value from a table or the main text; * in wide tables = model-derived'],
-    ['license', 'Data CC BY-NC 4.0 (non-commercial use only) — please cite this database and the original articles (DOI)']];
+    ['cite', 'Xu, D.-Y., Xue, Q.-D., & Du, Z. (2026). Protein Database of Functionality (PDF): 1.9 million food protein functional property values mined from figures and text with large language models. ChemRxiv. https://doi.org/10.26434/chemrxiv.15014197/v2'],
+    ['license', 'Data CC BY-NC 4.0 (non-commercial use only) — please cite the preprint above and the original articles (DOI)']];
   async function prepareChunks(ks, nRows) {
     const need = [...new Set(ks)].filter((k) => !D.chunkData[k]);
     if (need.length > 8 && !confirm(t('ex_confirm', { n: fmt(nRows || 0), k: need.length }))) return false;

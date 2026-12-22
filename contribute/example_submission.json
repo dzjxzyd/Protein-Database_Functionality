@@ -1,0 +1,51 @@
+{
+  "contributor": {"name": "Example Name", "affiliation": "Example University", "orcid": "", "github": ""},
+  "source": {"type": "unpublished", "doi": "", "citation": "", "note": "FORMAT EXAMPLE ONLY - the values below are made up to show the structure; do not submit them."},
+  "samples": [
+    {
+      "sample_id": "S1",
+      "name": "SPI, untreated",
+      "protein_source": "soybean",
+      "protein_form": "isolate",
+      "protein_concentration": "1% (w/v)",
+      "ingredients": [],
+      "treatments": [],
+      "is_untreated_control": true,
+      "reference_sample_id": ""
+    },
+    {
+      "sample_id": "S2",
+      "name": "SPI, ultrasound 400 W 20 min",
+      "protein_source": "soybean",
+      "protein_form": "isolate",
+      "protein_concentration": "1% (w/v)",
+      "ingredients": [],
+      "treatments": [
+        {"step": 1, "method": "ultrasound (probe)", "temperature_c": 25, "time_min": 20, "ph": 7.0, "pressure_mpa": null,
+         "power_w": 400, "frequency_khz": 20, "enzyme": "", "other": "pulse 5 s on / 5 s off, ice bath"}
+      ],
+      "is_untreated_control": false,
+      "reference_sample_id": "S1"
+    }
+  ],
+  "values": [
+    {
+      "sample_id": "S1", "property": "solubility", "measure_name": "protein solubility", "value": 50.0, "sd": 1.0,
+      "sd_type": "SD", "n": 3, "unit": "%", "significance": "b", "test_method": "Biuret assay",
+      "conditions": {"ph": 7.0, "temperature_c": 25, "concentration": "10 mg/mL", "other": "centrifuged 10,000 g, 20 min"},
+      "origin": "table", "where": "Table 2"
+    },
+    {
+      "sample_id": "S2", "property": "solubility", "measure_name": "protein solubility", "value": 60.0, "sd": 1.0,
+      "sd_type": "SD", "n": 3, "unit": "%", "significance": "a", "test_method": "Biuret assay",
+      "conditions": {"ph": 7.0, "temperature_c": 25, "concentration": "10 mg/mL", "other": "centrifuged 10,000 g, 20 min"},
+      "origin": "table", "where": "Table 2"
+    },
+    {
+      "sample_id": "S2", "property": "particle_size", "measure_name": "z-average diameter", "value": 200, "sd": 5,
+      "sd_type": "SD", "n": 3, "unit": "nm", "significance": "", "test_method": "dynamic light scattering",
+      "conditions": {"ph": 7.0, "temperature_c": 25, "concentration": "1 mg/mL", "other": ""},
+      "origin": "figure_estimate", "where": "Figure 3A"
+    }
+  ]
+}

@@ -522,10 +522,23 @@ details.fold > .fold-body { padding: 12px 14px; }
 
 /* ---------------------------------------------------------------- 窄屏 */
 .only-narrow { display: none; }
-@media (max-width: 1180px) {
-  .nav a { padding: 9px 8px; font-size: 14px; gap: 5px; }
+/* 12-22 导航加了「共建」共 8 项，英文完整版约需 1480 宽：再窄就只留文字、收起品牌副标题和数据篮文字；1023 以下改成折叠菜单 */
+@media (max-width: 1480px) {
+  .nav a { padding: 9px 7px; font-size: 14px; gap: 5px; }
+  .nav a svg.i { display: none; }
   .basket-btn [data-i18n] { display: none; }
   .brand-word span { display: none; }
+}
+@media (max-width: 1023px) {
+  .nav-toggle { display: inline-flex; }
+  .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); flex-direction: column; padding: 6px 16px 10px; margin: 0; box-shadow: 0 10px 24px rgba(0, 0, 0, .12); }
+  .nav.open { display: flex; }
+  .nav a { border-bottom: 0; border-left: 3px solid transparent; }
+  .nav a svg.i { display: inline-block; }
+  .nav a[aria-current="page"] { border-left-color: var(--accent); }
+  .top-actions { margin-left: 0; }
+}
+@media (max-width: 1180px) {
   .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-art { opacity: .12; }
 }
@@ -584,6 +597,31 @@ details.fold > .fold-body { padding: 12px 14px; }
   .basket-btn, .lang-btn, .nav-toggle { padding: 5px 7px; }
   .icon-btn { display: none; }
 }
+/* 共建数据库（12-22）：首页横幅 + 共建页 */
+.contrib-banner { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; margin: 0 0 18px; padding: 16px 20px; border-radius: var(--radius);
+  background: var(--brand-soft); border: 1px solid var(--brand-line); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+.contrib-banner:hover { border-color: var(--accent); text-decoration: none; }
+.contrib-banner .cb-ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); }
+.contrib-banner .cb-ic svg { width: 24px; height: 24px; fill: none; stroke: var(--brand-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.contrib-banner .cb-text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 3px; }
+.contrib-banner .cb-text b { font-size: 17px; }
+.contrib-banner .cb-text span { color: var(--ink-2); font-size: 14px; }
+.contrib-banner .cb-steps { display: flex; gap: 8px 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.contrib-banner .cb-steps i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 5px; border-radius: 50%; background: var(--surface); border: 1px solid var(--brand-line); font-size: 12px; color: var(--ink); }
+.contrib-banner .cb-go { flex: none; }
+.nav a.nav-hl span { font-weight: 650; }
+.ct-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ct-steps li { padding: 16px 16px 14px; position: relative; }
+.ct-steps .ct-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); font-weight: 700; margin-right: 8px; }
+.ct-steps p { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; }
+.ct-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.ct-actions .btn svg { width: 16px; height: 16px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 1.8; vertical-align: -3px; }
+.ct-prompt { max-height: 380px; overflow: auto; white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; margin: 0; }
+.ct-text ul { margin: 0; padding-left: 20px; }
+.ct-text li { margin: 4px 0; }
+@media (max-width: 900px) { .ct-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ct-steps { grid-template-columns: minmax(0, 1fr); } .contrib-banner .cb-steps { display: none; } }
+
 @media print {
   .top, .foot, .hero-search, .tabbar, .pager, .toolbar-right { display: none !important; }
 }

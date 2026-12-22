@@ -3,7 +3,7 @@
 (() => {
   const A = window.PDF;
   const { $, esc, t, ic, D } = A;
-  const ROUTES = { '/': 'home', '/search': 'search', '/browse': 'browse', '/properties': 'props', '/stats': 'stats', '/download': 'download', '/help': 'help',
+  const ROUTES = { '/': 'home', '/search': 'search', '/browse': 'browse', '/properties': 'props', '/stats': 'stats', '/download': 'download', '/help': 'help', '/contribute': 'contribute',
     '/changelog': 'changelog', '/basket': 'basket', '/compare': 'compare', '/paper': 'paper', '/sample': 'sample', '/property': 'property' };
   let VIEW = '';
   A.currentView = () => VIEW;
@@ -32,6 +32,7 @@
       else if (view === 'property') await P.renderProperty(params);
       else if (view === 'download') await P.renderDownload();
       else if (view === 'help') P.renderHelp(params);
+      else if (view === 'contribute') await P.renderContribute();
       else if (view === 'changelog') P.renderChangelog();
       else if (view === 'basket') await P.renderBasket();
       else if (view === 'compare') await P.renderCompare(params);
@@ -54,7 +55,7 @@
     const items = ['<b>PDF · Protein Database of Functionality</b>'];
     if (rel) items.push(esc(t('f_version', { v: rel })));
     if (D.meta) items.push(esc(t('f_built', { d: D.meta.built })));
-    items.push(esc(t('f_data_1')), `<a href="#/help?s=cite">${esc(t('f_cite'))}</a>`, `<a href="#/help?s=feedback">${esc(t('f_feedback'))}</a>`);
+    items.push(esc(t('f_data_1')), `<a href="#/help?s=cite">${esc(t('f_cite'))}</a>`, `<a href="#/help?s=feedback">${esc(t('f_feedback'))}</a>`, `<a href="#/contribute">${esc(t('f_contribute'))}</a>`);
     if (repo) items.push(`<a href="${repo}" target="_blank" rel="noopener">GitHub</a>`);
     items.push(`${esc(t('f_lab'))}<a href="https://dzjxzyd.github.io/ai4fh-lab/" target="_blank" rel="noopener">AI4FH Lab</a> · UCD`);
     items.push(`${esc(t('f_contact'))}Dongyang Xu <a href="mailto:dongyang.xu@ucdconnect.ie">dongyang.xu@ucdconnect.ie</a> · Zhenjiao Du <a href="mailto:zhenjiao.du@ucd.ie">zhenjiao.du@ucd.ie</a>`, esc(t('f_copy')));

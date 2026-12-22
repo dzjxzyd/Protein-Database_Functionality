@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to contribute data (step by step)
+    url: https://dzjxzyd.github.io/Protein-Database_Functionality/#/contribute
+    about: Prepare a submission with DeepSeek or another AI assistant in a few minutes.
